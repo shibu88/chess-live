@@ -140,7 +140,8 @@ function renderViewer(wrap, { e, game, parsed, tourId, roundId, gameId }) {
   switchKnob.className = 'engine-switch-knob';
   analyzeSwitch.append(switchKnob);
   const evalText = document.createElement('div');
-  evalText.className = 'eval-text';
+  evalText.className = 'eval-text off';
+  evalText.textContent = 'Analyze'; // label beside the switch while off
   const infoLine = document.createElement('div');
   infoLine.className = 'engine-info';
   engineHead.append(analyzeSwitch, evalText, infoLine);
@@ -292,7 +293,8 @@ function renderViewer(wrap, { e, game, parsed, tourId, roundId, gameId }) {
 
   function updateEngineUI() {
     const best = bestLine();
-    evalText.textContent = analyzeOn ? formatEval(best?.white) : '';
+    evalText.textContent = analyzeOn ? formatEval(best?.white) : 'Analyze';
+    evalText.classList.toggle('off', !analyzeOn);
     infoLine.textContent = analyzeOn
       ? `Stockfish 19 lite · depth ${best?.depth ?? 0}` +
         (allRunning ? ' · analysing moves…' : '')

@@ -1,10 +1,9 @@
 // Move list (SPEC §5.4). Two modes over the game tree (Phase 5):
-//   - following the mainline → a compact window of the last ~7 move rows
+//   - following the mainline → the mainline rows in a scrollable box,
+//     auto-scrolled to the current move
 //   - exploring a variation  → the full flowing tree (mainline + parenthesised
 //     variations, recursive), like Lichess.
 // A finished game shows its result beneath. All move text via textContent.
-
-const WINDOW_ROWS = 7; // move-number rows shown in the compact (following) view
 
 function fmtEval(ev) {
   if (ev && typeof ev === 'object' && 'mate' in ev) return '#' + ev.mate;
@@ -53,32 +52,13 @@ function resultFooter(result) {
   return box;
 }
 
-// --- Compact mainline window (following) -----------------------------------
+// --- Compact mainline (following) ------------------------------------------
+// All mainline rows, in the bounded scrollable box, auto-scrolled to the
+// current move (see renderMoveList's scrollIntoView).
 function renderCompact(list, mainlineNodes, currentNode, onPick) {
   const totalRows = Math.ceil((mainlineNodes.length - 1) / 2);
-  const curPly = currentNode.ply;
-  const curRow = curPly > 0 ? Math.ceil(curPly / 2) : 0;
 
-  let startRow = 1;
-  let endRow = totalRows;
-  if (totalRows > WINDOW_ROWS) {
-    endRow = totalRows;
-    startRow = Math.max(1, endRow - WINDOW_ROWS + 1);
-    if (curRow < startRow) {
-      startRow = Math.max(1, curRow - 1);
-      endRow = Math.min(totalRows, startRow + WINDOW_ROWS - 1);
-    }
-  }
-
-  if (startRow > 1) {
-    const more = document.createElement('div');
-    more.className = 'ml-more';
-    more.textContent = '…';
-    more.title = 'Earlier moves — use ◀ or Home';
-    list.append(more);
-  }
-
-  for (let i = startRow - 1; i < endRow; i++) {
+  for (let i = 0; i < totalRows; i++) {
     const row = document.createElement('div');
     row.className = 'ml-row';
     const num = document.createElement('span');

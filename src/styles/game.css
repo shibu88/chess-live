@@ -479,6 +479,12 @@
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
+.eval-text.off {
+  /* "Analyze" label beside the switch while the engine is off */
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
 .engine-info {
   margin-left: auto;
   text-align: right;
