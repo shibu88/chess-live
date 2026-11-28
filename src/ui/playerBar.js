@@ -10,18 +10,55 @@ function resultFor(status, color) {
   return null;
 }
 
+// Up to two initials from a player's (untrusted) name, for the photo fallback.
+// "Gukesh D" → "GD"; "Sindarov, Javokhir" → "SJ".
+function initialsOf(name) {
+  const parts = (name || '').split(/[^\p{L}]+/u).filter(Boolean);
+  return (parts.slice(0, 2).map((w) => w[0]).join('') || '?').toUpperCase();
+}
+
+// A circular avatar: the Lichess broadcast photo when there is one, else an
+// initials placeholder. `photos` is endpoint E's map (fideId → { small, medium }).
+function makeAvatar(player, photos) {
+  const name = player.name || '';
+  const placeholder = () => {
+    const span = document.createElement('span');
+    span.className = 'pb-avatar placeholder';
+    span.textContent = initialsOf(name);
+    span.setAttribute('aria-hidden', 'true');
+    return span;
+  };
+
+  const entry = photos && player.fideId != null ? photos[String(player.fideId)] : null;
+  const url = entry && (entry.medium || entry.small);
+  if (typeof url !== 'string' || !url.startsWith('https://image.lichess.org/')) {
+    return placeholder();
+  }
+
+  const img = document.createElement('img');
+  img.className = 'pb-avatar';
+  img.src = url;
+  img.alt = '';
+  img.loading = 'lazy';
+  img.referrerPolicy = 'no-referrer';
+  img.draggable = false;
+  img.addEventListener('error', () => img.replaceWith(placeholder()), { once: true });
+  return img;
+}
+
 /**
- * opts: { player, status, color: 'white'|'black', clock: centis|null }
+ * opts: { player, status, color: 'white'|'black', clock: centis|null, photos? }
+ * `photos` = endpoint E's photo map (fideId → { small, medium }); optional.
  * Returns a player-bar element.
  */
-export function renderPlayerBar({ player, status, color, clock }) {
+export function renderPlayerBar({ player, status, color, clock, photos }) {
   const p = player || {};
   const bar = document.createElement('div');
   bar.className = 'player-bar';
 
   const left = document.createElement('div');
   left.className = 'pb-left';
-  left.append(makeFlag(p.fed));
+  left.append(makeAvatar(p, photos), makeFlag(p.fed));
   if (p.title) {
     const t = document.createElement('span');
     t.className = 'pb-title';
