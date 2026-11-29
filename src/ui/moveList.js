@@ -98,7 +98,7 @@ function renderLineFrom(container, node, currentNode, onPick, forceNum) {
   let force = forceNum;
   while (cur) {
     appendNum(container, cur, force);
-    container.append(moveToken(cur, currentNode, onPick, false));
+    container.append(moveToken(cur, currentNode, onPick, true));
     const kids = cur.children;
     if (kids.length === 0) break;
     if (kids.length > 1) {
