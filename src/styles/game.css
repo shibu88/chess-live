@@ -394,6 +394,25 @@
   color: var(--text);
 }
 
+/* Explore view: variation rows (same two-column format as the mainline, indented) */
+.ml-rowvar {
+  background: rgba(255, 255, 255, 0.02);
+  box-shadow: inset 2px 0 0 var(--nav-pill, #4a315a);
+}
+.ml-rowvar .ml-san {
+  color: var(--text);
+}
+.ml-startrow .ml-start {
+  color: var(--result-draw);
+  cursor: pointer;
+  padding: 3px 6px;
+}
+.ml-startrow .ml-start.current {
+  background: var(--nav-pill, #4a315a);
+  color: var(--text-bright);
+  border-radius: 3px;
+}
+
 /* --- Variation context menu (Phase 5b) ----------------------------------- */
 .ctx-menu {
   position: fixed;

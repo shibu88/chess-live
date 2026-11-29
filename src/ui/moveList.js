@@ -81,65 +81,82 @@ function renderCompact(list, mainlineNodes, currentNode, onPick) {
   }
 }
 
-// --- Full flowing tree (exploring) -----------------------------------------
-function appendNum(container, node, forceBlack) {
-  const whiteMove = node.ply % 2 === 1;
-  if (!whiteMove && !forceBlack) return;
+// --- Full tree (exploring), in the same two-column row format as the mainline;
+// variations are indented sub-blocks of the same rows. -----------------------
+function twoColRow(list, numText, depth) {
+  const row = document.createElement('div');
+  row.className = 'ml-row' + (depth > 0 ? ' ml-rowvar' : '');
+  if (depth > 0) row.style.paddingLeft = depth * 14 + 'px';
   const num = document.createElement('span');
-  num.className = 'ml-tnum';
-  num.textContent = node.moveNumber + (whiteMove ? '.' : '…');
-  container.append(num);
+  num.className = 'ml-num';
+  num.textContent = numText;
+  row.append(num);
+  list.append(row);
+  return row;
 }
 
-// Render the line that begins at `node`, following first-children to its end,
-// emitting any variations (later children) as parenthesised sub-lines.
-function renderLineFrom(container, node, currentNode, onPick, forceNum) {
-  let cur = node;
-  let force = forceNum;
-  while (cur) {
-    appendNum(container, cur, force);
-    container.append(moveToken(cur, currentNode, onPick, true));
-    const kids = cur.children;
-    if (kids.length === 0) break;
-    if (kids.length > 1) {
-      for (let k = 1; k < kids.length; k++) {
-        const v = document.createElement('span');
-        v.className = 'ml-var';
-        v.append(document.createTextNode('('));
-        renderLineFrom(v, kids[k], currentNode, onPick, true);
-        v.append(document.createTextNode(')'));
-        container.append(v);
-      }
-      cur = kids[0];
-      force = true; // reprint the number after the variation block
+function emptyCell() {
+  const e = document.createElement('span');
+  e.className = 'ml-move empty';
+  return e;
+}
+
+// Render one line (a node and its first-child chain) as two-column rows, with
+// each move's alternatives (its siblings) emitted right after it as indented
+// sub-blocks — the Lichess order (mainline move first, then its variations).
+function renderLineRows(list, firstNode, currentNode, onPick, depth) {
+  let node = firstNode;
+  let row = null;
+  let awaitingBlack = false;
+
+  const closeRow = () => {
+    if (row && awaitingBlack) row.append(emptyCell());
+    row = null;
+    awaitingBlack = false;
+  };
+
+  while (node) {
+    if (node.ply % 2 === 1) {
+      closeRow();
+      row = twoColRow(list, node.moveNumber + '.', depth);
+      row.append(moveToken(node, currentNode, onPick, true));
+      awaitingBlack = true;
     } else {
-      cur = kids[0];
-      force = false;
+      if (!row) {
+        row = twoColRow(list, node.moveNumber + '…', depth);
+        row.append(emptyCell());
+      }
+      row.append(moveToken(node, currentNode, onPick, true));
+      row = null;
+      awaitingBlack = false;
     }
+
+    // Alternatives to this move = its siblings (parent's later children).
+    const parent = node.parent;
+    if (parent && parent.children[0] === node && parent.children.length > 1) {
+      closeRow();
+      for (let k = 1; k < parent.children.length; k++) {
+        renderLineRows(list, parent.children[k], currentNode, onPick, depth + 1);
+      }
+    }
+
+    node = node.children[0] || null;
   }
+  closeRow();
 }
 
 function renderTree(list, root, currentNode, onPick) {
-  const tree = document.createElement('div');
-  tree.className = 'ml-tree';
+  const startRow = document.createElement('div');
+  startRow.className = 'ml-row ml-startrow';
+  const btn = document.createElement('span');
+  btn.className = 'ml-move ml-start' + (root === currentNode ? ' current' : '');
+  btn.textContent = '⟲ Start';
+  btn.title = 'Start position';
+  btn.addEventListener('click', () => onPick(root));
+  startRow.append(btn);
+  list.append(startRow);
 
-  const start = document.createElement('span');
-  start.className = 'ml-move ml-start' + (root === currentNode ? ' current' : '');
-  start.textContent = '⟲';
-  start.title = 'Start position';
-  start.addEventListener('click', () => onPick(root));
-  tree.append(start);
-
-  if (root.children[0]) renderLineFrom(tree, root.children[0], currentNode, onPick, true);
-  for (let k = 1; k < root.children.length; k++) {
-    const v = document.createElement('span');
-    v.className = 'ml-var';
-    v.append(document.createTextNode('('));
-    renderLineFrom(v, root.children[k], currentNode, onPick, true);
-    v.append(document.createTextNode(')'));
-    tree.append(v);
-  }
-  list.append(tree);
+  if (root.children[0]) renderLineRows(list, root.children[0], currentNode, onPick, 0);
 }
 
 /**
