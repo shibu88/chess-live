@@ -7,7 +7,7 @@ A static website that follows over-the-board chess tournaments broadcast on Lich
 1. A timeline (horizontal bar chart, like a Gantt chart) of tournaments — past, live, upcoming.
 2. A dropdown to pick a tournament.
 3. A tournament page: its rounds (past / live / upcoming) and the games of a round as a clickable list, styled like Lichess's broadcast game list.
-4. A game viewer laid out like Lichess's broadcast page: game list on the left, board with player bars in the middle, engine + moves on the right. The board is green (§4.3).
+4. A game viewer laid out like Lichess's broadcast page: game list on the left, board with player bars in the middle, engine + moves on the right. The board is brown (§4.3).
 5. An **Analyze** button: Stockfish runs in the browser and shows the evaluation (`+0.84`, `-0.84`, `#3`) of the position on the board.
 
 ## 2. Routes (hash)
@@ -72,18 +72,18 @@ Lichess's rule: one request at a time; after an HTTP 429, wait at least a minute
 Many top events publish moves with a delay set by the organiser (anti-cheating). The site shows moves when Lichess gets them. Say so on the About page.
 
 ## 4. Look
-### 4.1 Theme — dark, like Lichess
-- page `#161512` · panels `#262421` · panel headers / hover `#3a3733` · borders `#404040` · text `#bababa` · bright text `#e8e8e8`
-- titles (GM, IM, FM, WGM…) `#bf811d`, bold · result "1" `#629924` · "0" `#cc3333` · "½" `#8a8a8a`
+### 4.1 Theme — light, like Lichess
+- page `#e9e6e1` · panels `#ffffff` · panel headers / hover `#e4e1db` · borders `#d4d0c9` · text `#55504a` · bright text `#262320`
+- titles (GM, IM, FM, WGM…) `#bf811d`, bold · result "1" `#629924` · "0" `#cc3333` · "½" `#6f6a63`
 - System UI font stack, 4px corners.
 
 ### 4.2 Timeline colours
-grid lines `#454547` · past `#52525b` · live `#dc2626` · upcoming `#3b82f6` · expected = `#3b82f6` diagonal stripes · active nav pill `#4a315a`
+grid lines `#cbc7c0` · past `#8f8f98` · live `#dc2626` · upcoming `#3b82f6` · expected = `#3b82f6` diagonal stripes · active nav pill / current-move accent `#3692e7` (white text on it)
 
 ### 4.3 Board
-- Light squares `#ffffff`. Dark squares `#759a60` with a soft gradient `#7ea269` → `#699054` (top-left → bottom-right). Frame 3px `#3f5f37`.
+- Light squares `#f0d9b5`. Dark squares `#b58863` (Lichess brown, solid). Frame 3px `#8a6a4b`.
 - Coordinates inside the board: rank numbers in the top-left corner of the left-most file, file letters in the bottom-right corner of the bottom rank (they follow the flip). Text in the opposite square colour.
-- **Square colours follow real chess: a1 is dark (green), h1 is light (white).** `isLight = (file + rank) % 2 === 1` with a1 = (0, 0). Keep this in ONE function. (My Chess Hub board has the colours swapped — don't copy that.)
+- **Square colours follow real chess: a1 is dark (brown), h1 is light.** `isLight = (file + rank) % 2 === 1` with a1 = (0, 0). Keep this in ONE function. (My Chess Hub board has the colours swapped — don't copy that.)
 - Last move: from/to squares tinted `rgba(155, 199, 0, 0.41)`. Check: red radial glow on the king's square.
 - Pieces: if I've given you my Chess Hub folder (`/add-dir`), reuse its piece images. Otherwise use the cburnett set (GPLv2+, credit on About).
 - The board stays square and resizes with the window (max about 560px on desktop).

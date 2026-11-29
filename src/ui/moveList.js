@@ -156,21 +156,11 @@ function renderTree(list, root, mainlineNodes, currentNode, onPick) {
   startRow.append(btn);
   list.append(startRow);
 
-  // Start the list at the branch of the current side line — don't list the whole
-  // mainline history before it. Branch = the mainline move the variation leaves from.
-  const onSpine = (x) => mainlineNodes[x.ply] === x;
-  let b = currentNode;
-  while (b.parent && !onSpine(b)) b = b.parent;
-  let node = (b.children[0] || root.children[0]) || null;
+  // Show the whole mainline from the start (Lichess-style) so earlier main moves
+  // stay visible; variations render inline where they branch off. The current
+  // move is highlighted and scrolled into view (see renderMoveList).
+  let node = root.children[0] || null;
 
-  // Hint that earlier moves are hidden (reach them with ◀ / Home).
-  if (node && node.parent && node.parent !== root) {
-    const more = document.createElement('div');
-    more.className = 'ml-more';
-    more.textContent = '…';
-    more.title = 'Earlier moves — use ◀ or Home';
-    list.append(more);
-  }
   let row = null;
   let awaitingBlack = false;
   const closeRow = () => {

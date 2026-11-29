@@ -7,13 +7,19 @@
   --tl-playing: #16a34a; /* a round being played right now */
   --tl-upcoming: #3b82f6;
   --tl-today: #dc2626;
-  --nav-pill: #4a315a;
+  --nav-pill: #3692e7; /* active pill / current-move accent (Lichess blue) */
+}
+/* Light theme: lighter timeline grid + past bars for a light background */
+:root[data-theme='light'] {
+  --tl-grid: #cbc7c0;
+  --tl-grid-year: #a9a49c;
+  --tl-past: #8f8f98;
 }
 
 /* Active nav as a pill (§4.2) */
 .site-header nav a.active {
   background: var(--nav-pill);
-  color: var(--text-bright);
+  color: #fff;
   border-radius: var(--radius);
   padding: 2px 8px;
 }
@@ -68,9 +74,9 @@
   color: var(--text-bright);
 }
 .filter-tab.active {
-  background: var(--nav-pill, #4a315a);
-  border-color: var(--nav-pill, #4a315a);
-  color: var(--text-bright);
+  background: var(--nav-pill, #3692e7);
+  border-color: var(--nav-pill, #3692e7);
+  color: #fff;
   font-weight: 600;
 }
 
@@ -174,7 +180,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--panel);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 24px var(--shadow);
 }
 .filter-flyout.show {
   display: block;
@@ -479,8 +485,8 @@ input[type='text'] {
   background: var(--panel-head);
 }
 .tc-pill {
-  color: var(--text-bright);
-  background: var(--nav-pill, #4a315a);
+  color: #fff;
+  background: var(--nav-pill, #3692e7);
 }
 .tc-name {
   font-weight: 700;

@@ -59,10 +59,51 @@ headerSearch.append(searchInput, searchResults);
 wireHeaderSearch();
 
 const nav = document.createElement('nav');
+
+// Theme (dark/light) slide switch, styled like the Analyze toggle. Default is
+// dark; the choice persists in localStorage and is applied before first paint by
+// a small inline script in index.html. Sun ☀ (light) and moon ☾ (dark) sit at the
+// two ends; the knob slides to the active side.
+const themeToggle = document.createElement('button');
+themeToggle.type = 'button';
+themeToggle.className = 'theme-switch';
+themeToggle.setAttribute('role', 'switch');
+const themeSun = document.createElement('span');
+themeSun.className = 'theme-switch-ico sun';
+themeSun.textContent = '☀';
+const themeMoon = document.createElement('span');
+themeMoon.className = 'theme-switch-ico moon';
+themeMoon.textContent = '☾';
+const themeKnob = document.createElement('span');
+themeKnob.className = 'theme-switch-knob';
+themeToggle.append(themeSun, themeMoon, themeKnob);
+
+const currentTheme = () =>
+  document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  try {
+    localStorage.setItem('theme', theme);
+  } catch (e) {
+    /* storage unavailable (private mode) — theme still applies for this session */
+  }
+  themeToggle.classList.toggle('light', theme === 'light');
+  themeToggle.setAttribute('aria-checked', theme === 'light' ? 'true' : 'false');
+  const title = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+  themeToggle.title = title;
+  themeToggle.setAttribute('aria-label', title);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', theme === 'light' ? '#e9e6e1' : '#161512');
+}
+themeToggle.addEventListener('click', () => {
+  applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+});
+applyTheme(currentTheme());
+
 const navAbout = document.createElement('a');
 navAbout.href = '#/about';
 navAbout.textContent = 'About';
-nav.append(navAbout);
+nav.append(themeToggle, navAbout);
 
 header.append(back, brand, headerSearch, nav);
 

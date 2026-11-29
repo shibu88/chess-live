@@ -51,9 +51,9 @@
   background: var(--panel-head);
 }
 .round-pill.active {
-  border-color: var(--nav-pill, #4a315a);
-  background: var(--nav-pill, #4a315a);
-  color: var(--text-bright);
+  border-color: var(--nav-pill, #3692e7);
+  background: var(--nav-pill, #3692e7);
+  color: #fff;
 }
 .rp-name {
   font-weight: 600;
@@ -64,7 +64,7 @@
   color: var(--text);
 }
 .round-pill.active .rp-status {
-  color: var(--text-bright);
+  color: rgba(255, 255, 255, 0.88);
 }
 .round-pill.finished .rp-status {
   color: var(--result-win);
@@ -139,14 +139,23 @@
   background: var(--panel-head);
 }
 .gl-row.current {
-  background: var(--nav-pill, #4a315a);
+  background: var(--nav-pill, #3692e7);
+  color: #fff;
+}
+.gl-row.current .gl-name,
+.gl-row.current .gl-title,
+.gl-row.current .gl-num {
+  color: #fff;
+}
+.gl-row.current .gl-clock {
+  color: rgba(255, 255, 255, 0.9);
 }
 
 /* Mini eval bar (neutral 50% this phase) */
 .gl-eval {
   flex: 0 0 4px;
   align-self: stretch;
-  background: #111;
+  background: var(--mini-eval-black);
   position: relative;
 }
 .gl-eval-fill {
@@ -154,7 +163,7 @@
   top: 0; /* White fills from the top, matching the White player's row */
   left: 0;
   right: 0;
-  background: #e8e8e8;
+  background: var(--eval-white);
 }
 
 .gl-num {
@@ -244,7 +253,7 @@
 .flag-code {
   font-size: 9px;
   font-weight: 700;
-  background: #3a3733;
+  background: var(--flag-box);
   color: var(--text);
   padding: 1px 3px;
   border-radius: 2px;
