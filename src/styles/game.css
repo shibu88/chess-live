@@ -58,7 +58,7 @@
   position: relative;
   width: 100%;
   height: 100%;
-  background: #3a3733; /* Black's share */
+  background: var(--eval-black); /* Black's share */
   border-radius: 2px;
   overflow: hidden;
 }
@@ -66,7 +66,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  background: #e8e8e8; /* White's share */
+  background: var(--eval-white); /* White's share */
   transition: height 0.2s ease;
 }
 .board-wrap {
@@ -81,18 +81,18 @@
   grid-template-rows: repeat(8, 1fr);
   aspect-ratio: 1 / 1;
   width: 100%;
-  border: 3px solid #3f5f37;
+  border: 3px solid #8a6a4b;
   border-radius: 2px;
 }
 .sq {
   position: relative;
 }
 .sq.light {
-  background: #ffffff;
+  background: #f0d9b5;
 }
 .sq.dark {
-  /* base #759a60 with a soft gradient top-left → bottom-right */
-  background: linear-gradient(135deg, #7ea269, #699054);
+  /* Lichess brown */
+  background: #b58863;
 }
 .sq.lastmove::after {
   content: '';
@@ -195,10 +195,10 @@
   right: 2px;
 }
 .sq.light .coord {
-  color: #6f936a; /* opposite (dark) on a light square */
+  color: #b58863; /* opposite (dark) on a light square */
 }
 .sq.dark .coord {
-  color: #eef2ec; /* opposite (light) on a dark square */
+  color: #f0d9b5; /* opposite (light) on a dark square */
 }
 
 /* --- Player bars --------------------------------------------------------- */
@@ -210,10 +210,10 @@
   align-items: center;
   gap: 8px;
   padding: 5px 14px 5px 5px;
-  background: linear-gradient(180deg, #2c2a27, var(--panel));
+  background: linear-gradient(180deg, var(--pbar-top), var(--pbar-bottom));
   border: 1px solid var(--border);
   border-radius: 999px; /* curvy "card" bar, like the reference pic */
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 1px 3px var(--shadow);
 }
 .pb-left {
   display: flex;
@@ -304,7 +304,7 @@
   align-items: stretch;
 }
 .ml-row:nth-child(even) {
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--zebra);
 }
 .ml-num {
   color: var(--result-draw);
@@ -324,7 +324,13 @@
   background: var(--panel-head);
 }
 .ml-move.current {
-  background: var(--nav-pill, #4a315a);
+  background: var(--nav-pill, #3692e7);
+}
+.ml-move.current .ml-san {
+  color: #fff;
+}
+.ml-move.current .ml-eval {
+  color: rgba(255, 255, 255, 0.8);
 }
 .ml-move.empty {
   cursor: default;
@@ -397,7 +403,7 @@
 /* Explore view: a variation is one inline, flowing, grey row (Lichess-style) */
 .ml-varline {
   padding: 4px 10px 4px 22px;
-  background: rgba(255, 255, 255, 0.022);
+  background: var(--varline-bg);
   color: var(--text);
   font-size: 0.95em;
   line-height: 1.7;
@@ -427,8 +433,8 @@
   padding: 3px 6px;
 }
 .ml-startrow .ml-start.current {
-  background: var(--nav-pill, #4a315a);
-  color: var(--text-bright);
+  background: var(--nav-pill, #3692e7);
+  color: #fff;
   border-radius: 3px;
 }
 
@@ -439,7 +445,7 @@
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 6px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 4px 16px var(--shadow);
   padding: 4px;
   min-width: 150px;
 }
@@ -484,7 +490,7 @@
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: var(--panel-head);
+  background: var(--toggle-off);
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
@@ -507,7 +513,7 @@
   background: #fff;
 }
 .engine-switch:focus-visible {
-  outline: 2px solid var(--nav-pill, #4a315a);
+  outline: 2px solid var(--nav-pill, #3692e7);
   outline-offset: 2px;
 }
 .eval-text {

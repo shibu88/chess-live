@@ -1,84 +1,88 @@
-# Phase 5b — variation ops
+# Task — Light theme (Lichess-style) + keep earlier main moves
 
-Right-click a variation move to Promote / Make main line / Delete. Ops are
-live-safe: the broadcast mainline (`mainlineNodes` "spine") is fixed and still
-drives the compact view, reconcile and "back to live"; promote/delete only
-reorder the display children.
-Design: `docs/superpowers/specs/2026-11-28-game-viewer-ui-upgrades-design.md` §5 Phase 5 (5b).
+Goal (from the two reference pics):
+1. Analyze/explore view must NOT hide the earlier main moves (Untitled.png showed them
+   collapsed to "… Earlier moves — use ◀ or Home"). Show the full mainline like Lichess.
+2. Switch the whole app to Lichess's light colour scheme (Untitled2.png): light panels,
+   brown board, blue current-move highlight.
 
-## 1. Tree ops (`src/lib/gameTree.js`)
-- [x] `isOnMainline(tree, node)` = `mainlineNodes[node.ply] === node` (spine membership, O(1))
-- [x] `spineTip(tree)` = last spine node
-- [x] `promote(tree, node)` — move node to front of its parent's children
-- [x] `promoteToMainline(tree, node)` — do that for node and every ancestor
-- [x] `deleteFrom(tree, node)` — remove node+subtree (detach `parent`); refuse on root or a spine move
-- [x] `isAttached(tree, node)` — still connected to the root?
-
-## 2. Viewer wiring (`src/views/game.js`)
-- [x] Use `isOnMainline(tree, state.node)`; replace `mainlineTip(tree.root)` with `spineTip(tree)` everywhere (live clock, follow-live, back-to-game, init)
-- [x] Right-click a variation move → menu Promote / Make main line / Delete; op + redraw; if the current node was deleted, fall back to its parent
-- [x] Close the menu on draw, on any click, and on route-change teardown
-
-## 3. Move list (`src/ui/moveList.js`)
-- [x] Set `tok._node` on each move token for the viewer's contextmenu handler
-
-## 4. Styles (`src/styles/game.css`)
-- [x] `.ctx-menu` / `.ctx-item`
-
-## Wrap-up
-- [x] Menu labels via `textContent`
-- [x] `npm run build` passes
-- [x] Review section added
+## Checklist
+- [x] `src/ui/moveList.js` — explore tree starts at the first mainline move; remove the
+      branch-jump + "… earlier moves" hint so all earlier main moves stay visible.
+- [x] `src/styles/theme.css` — light palette (page/panel/text/border), a:hover, shadow.
+- [x] `src/styles/home.css` — timeline grid/past greys for light bg; `--nav-pill` → blue;
+      white text on active nav/filter/`.tc-pill`.
+- [x] `src/styles/tournament.css` — mini eval bar, flag-code box, white text on active
+      round pill + current game row.
+- [x] `src/styles/game.css` — brown board + coords, eval bar, player bar gradient/shadow,
+      move-list zebra/variation bg, white text on current move + start, toggle off-track.
+- [x] `index.html` — `theme-color` meta → light page colour.
+- [x] `docs/SPEC.md` — §1, §4.1, §4.2, §4.3 updated to the light scheme (keep spec truthful).
+- [x] `npm run build` passes.
+- [x] Verify in browser: full move list in Analyze, brown board, light panels, blue current move.
 
 ## Review
 
-**What changed**
+### What changed
+**Part 1 — keep earlier main moves (`src/ui/moveList.js`).** In the explore/analyze tree
+(`renderTree`) the view used to jump to the side line's branch and show a "… Earlier moves —
+use ◀ or Home" hint, hiding moves 1..branch. Now it renders the whole mainline from
+`root.children[0]`; variations still render inline where they branch. The current move is
+highlighted and scrolled into view as before. (This reverses commit 0f3fccf's behaviour.)
 
-1. **Tree ops (`src/lib/gameTree.js`).** `isOnMainline` is now `isOnMainline(tree, node)` =
-   `tree.mainlineNodes[node.ply] === node` — membership in the broadcast *spine*, so it
-   stays correct after the display children are reordered. `spineTip(tree)` returns the
-   last spine node. `promote` moves a node to the front of its parent's children;
-   `promoteToMainline` does so up every ancestor; `deleteFrom` removes a node + subtree
-   (and nulls its `parent`) but refuses the root and any spine move. `isAttached` reports
-   whether a node is still connected to the root. Crucially, **none of these touch
-   `mainlineNodes`** — the spine is immutable — so the compact view, live `reconcileMainline`
-   and "back to live" keep following the real broadcast even after you reshape your
-   analysis.
+**Part 2 — light theme like Lichess (CSS + meta only, no logic change).** The theme is
+driven by CSS variables, so most of this was redefining tokens in `theme.css`
+(page `#e9e6e1`, panels `#fff`, text `#262320`/`#55504a`, border `#d4d0c9`) plus:
+- board → Lichess brown: light sq `#f0d9b5`, dark sq `#b58863`, frame `#8a6a4b`, coords flipped.
+- accent `--nav-pill` → Lichess blue `#3692e7`; every active pill / current move / current
+  game row now gets explicit white text so it stays legible on the blue.
+- eval bars, flag-code box, player-bar gradient, move-list zebra + variation backgrounds, and
+  box-shadows all retuned for a light background; engine toggle off-track darkened for contrast.
+- `index.html` `theme-color` and `docs/SPEC.md` §1/§4.1/§4.2/§4.3 updated to match.
 
-2. **Viewer (`src/views/game.js`).** All "latest broadcast move" logic now uses
-   `spineTip(tree)` (init, live clock tick, follow-live, "back to game"), and the
-   compact-vs-tree decision uses `isOnMainline(tree, state.node)`. A right-click on a
-   *variation* move opens a small context menu (Promote / Make main line / Delete from
-   here); the chosen op runs, the menu closes and the viewer redraws. If the shown node
-   was in a deleted subtree, it falls back to the deleted node's parent. The menu closes
-   on any draw, any document click, and on route-change teardown.
+### How to test
+`npm run dev`, open a game, e.g. `#/t/qfkdt8mn/wIwJtPqz/IriXvwPw`.
+- App is light; board is brown; current move / active pills are blue with white text.
+- Turn on **Analyze**, step to a mid-game move, play an off-mainline move → the move list
+  shows the FULL game from move 1 (with "⟲ Start") and the variation inline — no "earlier
+  moves hidden" collapse. Verified; no console errors. `npm run build` passes.
 
-3. **Move list (`src/ui/moveList.js`).** Each move token carries a `_node` reference so
-   the viewer's delegated `contextmenu` handler can find the node it was fired on.
+### Left / notes
+- Superseded by the follow-up below: dark is back as the default, light is a toggle.
 
-4. **Styles (`src/styles/game.css`).** `.ctx-menu` (fixed, elevated) + `.ctx-item`.
+---
 
-**Bug found & fixed during verification**
-- Delete left the viewer on an *orphaned* position: `deleteFrom` removed the node from its
-  parent's `children` but didn't clear the node's own `parent`, so `isAttached` still
-  walked up to the root and reported it attached — the fallback-to-parent never ran.
-  Fixed by nulling `node.parent` in `deleteFrom`. Re-verified: delete now returns to the
-  parent move and the compact view.
+## Follow-up — dark/light toggle (dark is the default)
 
-**How to test**
-- `npm run dev`, open a game, play a non-mainline move to make a variation, then
-  **right-click** that move: Promote (brings it ahead of its siblings in the tree),
-  Make main line (makes its whole line the displayed main line), Delete from here
-  (removes it and returns you to the parent). Right-clicking a mainline move does nothing.
-  "↩ Back to game" still returns to the real latest broadcast move and the compact list.
-- Verified in-browser this session: menu opens only on variation moves; Promote reorders
-  the display (spine untouched); Delete removes the line and falls back to the parent +
-  compact view; no console errors; build passes.
+### What changed
+- `src/styles/theme.css` — `:root` now holds the **dark** palette (default) plus a set of
+  semantic surface tokens (`--zebra`, `--varline-bg`, `--eval-black/white`, `--mini-eval-black`,
+  `--pbar-top/bottom`, `--toggle-off`, `--flag-box`, `--shadow`, `--link-hover`, `--nav-pill`).
+  A `:root[data-theme='light']` block overrides only what a light background needs. Added
+  `.theme-toggle` button styling.
+- `src/styles/home.css` — timeline greys back to dark defaults, with a `[data-theme='light']`
+  override for the lighter grid/past; shadow uses `var(--shadow)`.
+- `src/styles/game.css` + `tournament.css` — the board-background-dependent colours now read
+  from the tokens above, so both themes are correct. **Board stays Lichess brown in both
+  themes** (Lichess uses a brown board in its dark theme too); accent stays blue in both.
+- `index.html` — `theme-color` back to dark `#161512`; a tiny inline `<head>` script applies a
+  saved `light`/`dark` choice before first paint (no flash). No saved choice → dark.
+- `src/main.js` — a theme control in the header (left of About). Saves to `localStorage`
+  (try/catch), updates the `theme-color` meta.
 
-**Left / notes**
-- "Make main line" uses the same splice mechanism as Promote, applied up the ancestors;
-  exercised via Promote (one level) this session — the multi-level path is the same loop.
-- Still worth a manual pass (carried over from 5a): **promotion** of a pawn in explore,
-  and **live reconcile** while sitting in a variation (the variation should survive; the
-  spine advances). Both are code-complete and, now with the spine/display split, promote
-  and delete made during a live game are preserved across updates by design.
+### Follow-up 2 — theme control as a slide switch (like Analyze)
+- `src/main.js` + `src/styles/theme.css` — replaced the single icon button with a
+  `.theme-switch` slider styled like `.engine-switch`: ☀ (sun) and ☾ (moon) at the two ends
+  and a `.theme-switch-knob` that slides. Dark (default) = knob on the moon/right side;
+  light = knob slides to the sun/left side. `role="switch"` + `aria-checked` for a11y.
+  Verified it slides both ways and switches the whole app; build passes.
+
+### How to test
+- Fresh load (no saved choice) → **dark**. Board is brown; current move / active pills blue.
+- Click ☀ in the header → switches to light instantly; reload → stays light (persisted);
+  click ☾ → back to dark. Verified on home + game views, both themes. `npm run build` passes;
+  no app console errors (the 4 "message channel closed" lines are from a Chrome extension).
+
+### Notes
+- If you'd rather the dark theme use the original **green** board + purple accent instead of
+  brown + blue, that's a quick change — say the word.

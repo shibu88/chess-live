@@ -1,4 +1,6 @@
-/* Chess Live — dark theme (SPEC §4.1) */
+/* Chess Live — theming (SPEC §4.1). Dark is the default; a light override follows.
+   Both keep the Lichess brown board (§4.3) and blue accent; only the UI chrome and
+   a few background-dependent surfaces switch. Toggle sets <html data-theme>. */
 :root {
   --page: #161512;
   --panel: #262421;
@@ -12,9 +14,48 @@
   --result-loss: #cc3333; /* "0" */
   --result-draw: #8a8a8a; /* "½" */
 
+  --nav-pill: #3692e7; /* active pill / current-move accent (same both themes) */
+  --link-hover: #ffffff;
+
+  /* Surfaces that depend on a dark vs light background */
+  --zebra: rgba(255, 255, 255, 0.02); /* even move-list rows */
+  --varline-bg: rgba(255, 255, 255, 0.022); /* explore variation rows */
+  --eval-black: #3a3733; /* eval bar — Black's share */
+  --eval-white: #e8e8e8; /* eval bar — White's share */
+  --mini-eval-black: #111111; /* game-list mini eval bar */
+  --pbar-top: #2c2a27; /* player bar gradient top */
+  --pbar-bottom: #262421; /* player bar gradient bottom */
+  --toggle-off: #3a3733; /* engine switch, off track */
+  --flag-box: #3a3733; /* 3-letter flag fallback box */
+  --shadow: rgba(0, 0, 0, 0.45);
+
   --radius: 4px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
     sans-serif;
+}
+
+/* Light theme (Lichess-style) — only the tokens that must change for a light bg. */
+:root[data-theme='light'] {
+  --page: #e9e6e1;
+  --panel: #ffffff;
+  --panel-head: #e4e1db;
+  --border: #d4d0c9;
+  --text: #55504a;
+  --text-bright: #262320;
+  --result-draw: #6f6a63;
+
+  --link-hover: #000000;
+
+  --zebra: rgba(0, 0, 0, 0.028);
+  --varline-bg: rgba(0, 0, 0, 0.035);
+  --eval-black: #45423e;
+  --eval-white: #efede8;
+  --mini-eval-black: #45423e;
+  --pbar-top: #ffffff;
+  --pbar-bottom: #f1efea;
+  --toggle-off: #c7c3bc;
+  --flag-box: #e0ddd7;
+  --shadow: rgba(0, 0, 0, 0.14);
 }
 
 * {
@@ -41,7 +82,7 @@ a {
   text-decoration: none;
 }
 a:hover {
-  color: #fff;
+  color: var(--link-hover);
 }
 
 #app {
@@ -72,6 +113,55 @@ a:hover {
 .site-header nav a.active {
   color: var(--text-bright);
   font-weight: 600;
+}
+
+/* Theme (dark/light) slide switch — same style as the Analyze toggle. Sun and
+   moon at the two ends, a knob that slides between them. Sits left of About. */
+.theme-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--toggle-off);
+  cursor: pointer;
+}
+.theme-switch-ico {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text);
+  pointer-events: none;
+  z-index: 1;
+}
+.theme-switch-ico.sun {
+  left: 6px;
+}
+.theme-switch-ico.moon {
+  right: 6px;
+}
+.theme-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text-bright);
+  transform: translateX(28px); /* dark (default): knob on the moon side */
+  transition: transform 0.15s ease;
+  z-index: 2;
+}
+.theme-switch.light .theme-switch-knob {
+  transform: translateX(0); /* light: knob on the sun side */
+}
+.theme-switch:focus-visible {
+  outline: 2px solid var(--nav-pill);
+  outline-offset: 2px;
 }
 
 /* Back arrow (tournament/game pages) */
@@ -138,7 +228,7 @@ a:hover {
   border-radius: var(--radius, 4px);
   max-height: 60vh;
   overflow-y: auto;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 24px var(--shadow);
 }
 .header-search-results:empty {
   display: none;
