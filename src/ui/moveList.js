@@ -145,7 +145,7 @@ function varLineRow(list, startNode, currentNode, onPick) {
   list.append(row);
 }
 
-function renderTree(list, root, currentNode, onPick) {
+function renderTree(list, root, mainlineNodes, currentNode, onPick) {
   const startRow = document.createElement('div');
   startRow.className = 'ml-row ml-startrow';
   const btn = document.createElement('span');
@@ -156,8 +156,21 @@ function renderTree(list, root, currentNode, onPick) {
   startRow.append(btn);
   list.append(startRow);
 
-  // Mainline as two-column rows; each move's alternatives as inline variation rows.
-  let node = root.children[0] || null;
+  // Start the list at the branch of the current side line — don't list the whole
+  // mainline history before it. Branch = the mainline move the variation leaves from.
+  const onSpine = (x) => mainlineNodes[x.ply] === x;
+  let b = currentNode;
+  while (b.parent && !onSpine(b)) b = b.parent;
+  let node = (b.children[0] || root.children[0]) || null;
+
+  // Hint that earlier moves are hidden (reach them with ◀ / Home).
+  if (node && node.parent && node.parent !== root) {
+    const more = document.createElement('div');
+    more.className = 'ml-more';
+    more.textContent = '…';
+    more.title = 'Earlier moves — use ◀ or Home';
+    list.append(more);
+  }
   let row = null;
   let awaitingBlack = false;
   const closeRow = () => {
@@ -206,7 +219,7 @@ export function renderMoveList(
   const list = document.createElement('div');
   list.className = 'move-list';
 
-  if (exploring) renderTree(list, root, currentNode, onPick);
+  if (exploring) renderTree(list, root, mainlineNodes, currentNode, onPick);
   else renderCompact(list, mainlineNodes, currentNode, onPick);
 
   const footer = result && result !== '*' ? resultFooter(result) : null;
