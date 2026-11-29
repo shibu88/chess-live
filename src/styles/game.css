@@ -394,12 +394,31 @@
   color: var(--text);
 }
 
-/* Explore view: variation rows (same two-column format as the mainline, indented) */
-.ml-rowvar {
-  background: rgba(255, 255, 255, 0.02);
-  box-shadow: inset 2px 0 0 var(--nav-pill, #4a315a);
+/* Explore view: a variation is one inline, flowing, grey row (Lichess-style) */
+.ml-varline {
+  padding: 4px 10px 4px 22px;
+  background: rgba(255, 255, 255, 0.022);
+  color: var(--text);
+  font-size: 0.95em;
+  line-height: 1.7;
+  word-break: break-word;
 }
-.ml-rowvar .ml-san {
+.ml-varline .ml-move {
+  display: inline;
+  padding: 1px 3px;
+}
+.ml-varline .ml-san {
+  color: var(--text);
+}
+.ml-vnum {
+  color: var(--result-draw);
+  font-size: 11px;
+  margin: 0 2px 0 4px;
+}
+.ml-vnum:first-child {
+  margin-left: 0;
+}
+.ml-paren .ml-san {
   color: var(--text);
 }
 .ml-startrow .ml-start {

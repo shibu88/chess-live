@@ -81,12 +81,11 @@ function renderCompact(list, mainlineNodes, currentNode, onPick) {
   }
 }
 
-// --- Full tree (exploring), in the same two-column row format as the mainline;
-// variations are indented sub-blocks of the same rows. -----------------------
-function twoColRow(list, numText, depth) {
+// --- Full tree (exploring): mainline as two-column rows; each variation as one
+// inline flowing grey row, with nested sub-variations in parentheses (Lichess). ---
+function twoColRow(list, numText) {
   const row = document.createElement('div');
-  row.className = 'ml-row' + (depth > 0 ? ' ml-rowvar' : '');
-  if (depth > 0) row.style.paddingLeft = depth * 14 + 'px';
+  row.className = 'ml-row';
   const num = document.createElement('span');
   num.className = 'ml-num';
   num.textContent = numText;
@@ -101,48 +100,49 @@ function emptyCell() {
   return e;
 }
 
-// Render one line (a node and its first-child chain) as two-column rows, with
-// each move's alternatives (its siblings) emitted right after it as indented
-// sub-blocks — the Lichess order (mainline move first, then its variations).
-function renderLineRows(list, firstNode, currentNode, onPick, depth) {
-  let node = firstNode;
-  let row = null;
-  let awaitingBlack = false;
+// Inline move number inside a variation line ("9." or "9…").
+function appendVnum(container, node, forceBlack) {
+  const white = node.ply % 2 === 1;
+  if (!white && !forceBlack) return;
+  const n = document.createElement('span');
+  n.className = 'ml-vnum';
+  n.textContent = node.moveNumber + (white ? '.' : '…');
+  container.append(n);
+}
 
-  const closeRow = () => {
-    if (row && awaitingBlack) row.append(emptyCell());
-    row = null;
-    awaitingBlack = false;
-  };
-
-  while (node) {
-    if (node.ply % 2 === 1) {
-      closeRow();
-      row = twoColRow(list, node.moveNumber + '.', depth);
-      row.append(moveToken(node, currentNode, onPick, true));
-      awaitingBlack = true;
+// Flowing render of a line, following first-children; nested sub-variations in ().
+function renderVarFlow(container, node, currentNode, onPick, forceNum) {
+  let cur = node;
+  let force = forceNum;
+  while (cur) {
+    appendVnum(container, cur, force);
+    container.append(moveToken(cur, currentNode, onPick, true));
+    const kids = cur.children;
+    if (kids.length === 0) break;
+    if (kids.length > 1) {
+      for (let k = 1; k < kids.length; k++) {
+        const paren = document.createElement('span');
+        paren.className = 'ml-paren';
+        paren.append(document.createTextNode(' ('));
+        renderVarFlow(paren, kids[k], currentNode, onPick, true);
+        paren.append(document.createTextNode(')'));
+        container.append(paren);
+      }
+      cur = kids[0];
+      force = true; // reprint the number after the parenthesised block
     } else {
-      if (!row) {
-        row = twoColRow(list, node.moveNumber + '…', depth);
-        row.append(emptyCell());
-      }
-      row.append(moveToken(node, currentNode, onPick, true));
-      row = null;
-      awaitingBlack = false;
+      cur = kids[0];
+      force = false;
     }
-
-    // Alternatives to this move = its siblings (parent's later children).
-    const parent = node.parent;
-    if (parent && parent.children[0] === node && parent.children.length > 1) {
-      closeRow();
-      for (let k = 1; k < parent.children.length; k++) {
-        renderLineRows(list, parent.children[k], currentNode, onPick, depth + 1);
-      }
-    }
-
-    node = node.children[0] || null;
   }
-  closeRow();
+}
+
+// One variation = one indented, grey, full-width flowing row.
+function varLineRow(list, startNode, currentNode, onPick) {
+  const row = document.createElement('div');
+  row.className = 'ml-varline';
+  renderVarFlow(row, startNode, currentNode, onPick, true);
+  list.append(row);
 }
 
 function renderTree(list, root, currentNode, onPick) {
@@ -156,7 +156,43 @@ function renderTree(list, root, currentNode, onPick) {
   startRow.append(btn);
   list.append(startRow);
 
-  if (root.children[0]) renderLineRows(list, root.children[0], currentNode, onPick, 0);
+  // Mainline as two-column rows; each move's alternatives as inline variation rows.
+  let node = root.children[0] || null;
+  let row = null;
+  let awaitingBlack = false;
+  const closeRow = () => {
+    if (row && awaitingBlack) row.append(emptyCell());
+    row = null;
+    awaitingBlack = false;
+  };
+
+  while (node) {
+    if (node.ply % 2 === 1) {
+      closeRow();
+      row = twoColRow(list, node.moveNumber + '.');
+      row.append(moveToken(node, currentNode, onPick, true));
+      awaitingBlack = true;
+    } else {
+      if (!row) {
+        row = twoColRow(list, node.moveNumber + '…');
+        row.append(emptyCell());
+      }
+      row.append(moveToken(node, currentNode, onPick, true));
+      row = null;
+      awaitingBlack = false;
+    }
+
+    const parent = node.parent;
+    if (parent && parent.children[0] === node && parent.children.length > 1) {
+      closeRow();
+      for (let k = 1; k < parent.children.length; k++) {
+        varLineRow(list, parent.children[k], currentNode, onPick);
+      }
+    }
+
+    node = node.children[0] || null;
+  }
+  closeRow();
 }
 
 /**
