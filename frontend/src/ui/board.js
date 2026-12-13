@@ -32,10 +32,25 @@ function fenToPieces(fen) {
   return pieces;
 }
 
+// Preload the 12 piece SVGs once and inline them as data URIs, so later board
+// re-renders (and the live stream, which redraws on every move) never re-fetch
+// from the server. A brief network blip or a restarting dev server can no longer
+// blank the board — once loaded, the pieces are self-contained.
+const PIECE_CODES = ['wP', 'wN', 'wB', 'wR', 'wQ', 'wK', 'bP', 'bN', 'bB', 'bR', 'bQ', 'bK'];
+const pieceDataUri = Object.create(null);
+for (const code of PIECE_CODES) {
+  fetch(`/piece/cburnett/${code}.svg`)
+    .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
+    .then((svg) => {
+      pieceDataUri[code] = 'data:image/svg+xml,' + encodeURIComponent(svg);
+    })
+    .catch(() => {}); // leave unset → pieceImg falls back to the URL
+}
+
 function pieceImg(code) {
   const img = document.createElement('img');
   img.className = 'piece';
-  img.src = `/piece/cburnett/${code}.svg`;
+  img.src = pieceDataUri[code] || `/piece/cburnett/${code}.svg`;
   img.alt = '';
   img.draggable = false;
   return img;
