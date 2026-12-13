@@ -1,0 +1,1267 @@
+/* Game viewer — 3-column layout, green board, player bars, move list (§5.4, §4.3) */
+
+.game-view {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr) 360px;
+  gap: 16px;
+  align-items: start;
+}
+.gv-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  /* Board shrinks to keep board + both player bars on one screen (Phase 3).
+     Stays at the 560px desktop max on tall windows. */
+  --board-size: min(560px, calc(100vh - 280px));
+}
+
+/* Side columns: cap to the viewport and scroll internally so neither a long
+   game list nor a long move list grows the page (Phase 3 — one screen). The
+   board column keeps its natural height. */
+.gv-left,
+.gv-right {
+  position: sticky;
+  top: 20px;
+  align-self: start;
+  /* leave room for header + footer + main padding so neither side panel's
+     scroll area pushes the footer past the viewport */
+  max-height: calc(100vh - 150px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.gv-left .game-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+}
+.gv-left .gl-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* --- Right column tabs: Moves · Insights · Stats ------------------------- */
+.gv-tabs {
+  display: flex;
+  gap: 4px;
+  flex: 0 0 auto;
+  margin-bottom: 10px;
+}
+.gv-tab {
+  flex: 1 1 auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.gv-tab:hover {
+  background: var(--panel-head);
+  border-color: var(--accent);
+  color: var(--accent-bright);
+}
+.gv-tab.active {
+  background: var(--nav-pill, #f5831f);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 0 1px var(--accent-glow);
+}
+
+/* A tab's pane. The active one fills the capped column; inside the Moves pane
+   the engine box / controls stay pinned and only .gv-moves scrolls. */
+.gv-pane {
+  display: none;
+  min-height: 0;
+}
+.gv-pane.active {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.gv-pane-insights.active,
+.gv-pane-stats.active {
+  overflow-y: auto;
+  gap: 10px;
+}
+
+/* Insights settings row: one on/off switch per feature. */
+.insight-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  flex: 0 0 auto;
+}
+.insight-set {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-bright);
+  cursor: pointer;
+}
+.insight-set input {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Placeholder card for an insight feature not built yet. */
+.insight-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  flex: 0 0 auto;
+}
+.insight-card-title {
+  color: var(--text-bright);
+  font-weight: 600;
+  font-size: 14px;
+}
+.insight-card-body {
+  color: var(--result-draw);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* --- Mind Reader card ---------------------------------------------------- */
+.mr-note {
+  color: var(--result-draw);
+  font-size: 13px;
+  margin-top: 6px;
+}
+.mr-banner {
+  color: var(--result-win);
+  font-weight: 700;
+  font-size: 14px;
+  margin: 6px 0 8px;
+}
+/* Thinking header: big player name + elapsed think time. */
+.mr-think {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+.mr-think-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-bright);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mr-think-time {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.mr-move {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--result-draw);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+/* Candidate lines */
+.mr-cand-label {
+  margin: 10px 0 4px;
+  font-size: 11px;
+  color: var(--result-draw);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.mr-cands {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.mr-cand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 7px;
+  border-left: 3px solid transparent;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  cursor: pointer;
+  font-size: 13px;
+  background: var(--panel-head);
+}
+.mr-cand:hover {
+  filter: brightness(1.08);
+}
+.mr-cand.selected {
+  border-left-color: var(--accent);
+  background: var(--accent-glow);
+}
+.mr-cand-eval {
+  flex: 0 0 auto;
+  min-width: 42px;
+  font-weight: 600;
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+}
+.mr-cand-line {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* "Imagined · not played" board framed by both players' name + clock. */
+.mr-imagined {
+  margin-top: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.mr-imagined-label {
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #fff;
+  background: var(--accent);
+}
+.mr-player {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.mr-chip {
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+}
+.mr-chip-white {
+  background: var(--eval-white);
+}
+.mr-chip-black {
+  background: var(--eval-black);
+}
+.mr-player-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-bright);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mr-player-clock {
+  flex: 0 0 auto;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.mr-board {
+  width: 100%;
+}
+
+/* --- Board (§4.3) --------------------------------------------------------- */
+.board-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  /* board + eval bar (12) + one gap (6) */
+  max-width: calc(var(--board-size, 560px) + 18px);
+}
+.eval-bar-wrap {
+  flex: 0 0 12px;
+}
+
+/* Win Chances card (Insights): three named results + a thin bar. */
+.wc-results {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+.wc-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+.wc-result-pct {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.wc-r-white .wc-result-pct {
+  color: var(--text-bright);
+}
+.wc-r-draw .wc-result-pct {
+  color: var(--result-draw);
+}
+.wc-r-black .wc-result-pct {
+  color: var(--accent);
+}
+.wc-result-label {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--text);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wc-minibar {
+  display: flex;
+  height: 8px;
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.wc-mini {
+  height: 100%;
+  transition: width 0.4s ease;
+}
+.wc-mini-white {
+  background: var(--eval-white);
+}
+.wc-mini-draw {
+  background: var(--result-draw);
+}
+.wc-mini-black {
+  background: var(--eval-black);
+}
+.wc-eval {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--result-draw);
+}
+
+/* --- Stats tab cards ------------------------------------------------------- */
+.stat-note {
+  color: var(--result-draw);
+  font-size: 12px;
+}
+/* Time graph */
+.stat-graph-svg {
+  display: block;
+  width: 100%;
+  height: 90px;
+}
+.stat-graph-axis {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.stat-line-white {
+  fill: none;
+  stroke: var(--eval-white);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.stat-line-black {
+  fill: none;
+  stroke: #6f8fd0; /* steel — the "black" clock line, readable on both themes */
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.stat-dot-white {
+  fill: var(--eval-white);
+}
+.stat-dot-black {
+  fill: #6f8fd0;
+}
+.stat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text);
+}
+.stat-sw-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.stat-sw {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+.stat-sw.sw-white {
+  background: var(--eval-white);
+}
+.stat-sw.sw-black {
+  background: #6f8fd0;
+}
+.stat-legend-note {
+  color: var(--result-draw);
+}
+/* Longest thinks */
+.stat-think-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.stat-think-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 12px;
+}
+.stat-think-move {
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stat-think-who {
+  color: var(--text);
+}
+.stat-think-time {
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* Top engine moves + trap banner */
+.stat-top-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.stat-top-row {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 12px;
+}
+.stat-top-eval {
+  color: var(--text-bright);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.stat-top-moves {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stat-trap {
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--result-loss);
+  background: color-mix(in srgb, var(--result-loss) 14%, transparent);
+  border: 1px solid var(--result-loss);
+  border-radius: var(--radius);
+}
+/* Tension gauge */
+.stat-gauge-svg {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: 112px;
+  margin: 0 auto;
+}
+.stat-gauge-bg {
+  stroke: var(--border);
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+.stat-gauge-val {
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+.stat-gauge-val.lvl-calm {
+  stroke: var(--result-win);
+}
+.stat-gauge-val.lvl-tense {
+  stroke: var(--accent);
+}
+.stat-gauge-val.lvl-explosive {
+  stroke: var(--result-loss);
+}
+.stat-gauge-num {
+  fill: var(--text-bright);
+  font-size: 22px;
+  font-weight: 700;
+}
+.stat-tension-label {
+  margin-top: 2px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 13px;
+}
+.stat-tension-label.lvl-calm {
+  color: var(--result-win);
+}
+.stat-tension-label.lvl-tense {
+  color: var(--accent);
+}
+.stat-tension-label.lvl-explosive {
+  color: var(--result-loss);
+}
+
+/* --- Predicted move (Maia-2) card ----------------------------------------- */
+.pred-note {
+  color: var(--result-draw);
+  font-size: 12px;
+}
+.pred-progress-label {
+  font-size: 12px;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.pred-progress {
+  height: 8px;
+  width: 100%;
+  background: var(--panel-head);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.pred-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+  transition: width 0.2s ease;
+}
+.pred-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-bright);
+  margin-bottom: 8px;
+}
+.pred-chip {
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+}
+.pred-chip.chip-white {
+  background: var(--eval-white);
+}
+.pred-chip.chip-black {
+  background: var(--eval-black);
+}
+.pred-head-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pred-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.pred-row {
+  display: grid;
+  grid-template-columns: 2.6em 1fr 2.6em;
+  align-items: center;
+  gap: 8px;
+}
+.pred-row-san {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+}
+.pred-row-bar {
+  height: 14px;
+  background: var(--panel-head);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.pred-row-fill {
+  height: 100%;
+  background: var(--text);
+  border-radius: 2px 0 0 2px;
+  transition: width 0.3s ease;
+}
+.pred-row.top .pred-row-fill {
+  background: var(--accent);
+}
+.pred-row-pct {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.pred-row.top .pred-row-pct {
+  color: var(--text-bright);
+}
+.pred-engine {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text);
+}
+.pred-mark {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.pred-mark.top1,
+.pred-mark.top3 {
+  color: var(--result-win);
+}
+.pred-mark.miss {
+  color: var(--result-loss);
+}
+.pred-score {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.pred-disclaimer {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--result-draw);
+  line-height: 1.35;
+}
+
+.eval-bar {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--eval-black); /* Black's share */
+  border-radius: 2px;
+  overflow: hidden;
+}
+.eval-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--eval-white); /* White's share */
+  transition: height 0.2s ease;
+}
+.board-wrap {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: var(--board-size, 560px);
+}
+.board {
+  position: relative; /* anchors the promotion picker overlay */
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  border: 3px solid #3f5f37;
+  border-radius: 2px;
+}
+.sq {
+  position: relative;
+}
+/* Green marble board (same as chess-vs-stockfish): white light squares, medium
+   green dark squares, with soft gradient veins. Every 3rd/5th square uses a
+   mirrored pattern so the board doesn't look tiled. */
+.sq.light {
+  background:
+    linear-gradient(125deg, transparent 30%, rgba(115, 154, 92, 0.07) 42%, transparent 50%, rgba(115, 154, 92, 0.05) 70%, transparent 78%),
+    radial-gradient(ellipse at 75% 20%, rgba(0, 0, 0, 0.025), transparent 60%),
+    #ffffff;
+}
+.sq.dark {
+  background:
+    linear-gradient(125deg, transparent 25%, rgba(255, 255, 255, 0.1) 38%, transparent 48%, rgba(255, 255, 255, 0.07) 68%, transparent 76%),
+    radial-gradient(ellipse at 25% 20%, rgba(255, 255, 255, 0.12), transparent 60%),
+    radial-gradient(ellipse at 80% 85%, rgba(0, 40, 0, 0.12), transparent 55%),
+    #739a5c;
+}
+.sq.light:nth-child(3n) {
+  background:
+    linear-gradient(35deg, transparent 35%, rgba(115, 154, 92, 0.06) 48%, transparent 58%),
+    radial-gradient(ellipse at 20% 80%, rgba(0, 0, 0, 0.025), transparent 60%),
+    #ffffff;
+}
+.sq.dark:nth-child(5n) {
+  background:
+    linear-gradient(40deg, transparent 30%, rgba(255, 255, 255, 0.09) 44%, transparent 54%),
+    radial-gradient(ellipse at 70% 30%, rgba(255, 255, 255, 0.1), transparent 55%),
+    radial-gradient(ellipse at 20% 85%, rgba(0, 40, 0, 0.12), transparent 55%),
+    #739a5c;
+}
+.sq.lastmove::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 230, 60, 0.42); /* yellow reads on green + white */
+  z-index: 1;
+}
+.sq.check::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 40, 40, 0.85),
+    rgba(255, 40, 40, 0.35) 45%,
+    transparent 72%
+  );
+  z-index: 1;
+}
+.piece {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+/* --- Explore interaction (Phase 5) --------------------------------------- */
+.sq.selected::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 214, 10, 0.5);
+  z-index: 1;
+}
+.move-target::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30%;
+  height: 30%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 50%;
+  z-index: 1;
+  pointer-events: none;
+}
+.move-capture::before {
+  content: '';
+  position: absolute;
+  inset: 7%;
+  border: 4px solid rgba(0, 0, 0, 0.2);
+  border-radius: 50%;
+  z-index: 1;
+  pointer-events: none;
+}
+.promo-picker {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.55);
+}
+.promo-choice {
+  width: 18%;
+  aspect-ratio: 1 / 1;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 4px;
+}
+.promo-choice:hover {
+  background: var(--panel-head);
+}
+.promo-choice .piece {
+  width: 100%;
+  height: 100%;
+}
+.coord {
+  position: absolute;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  z-index: 2;
+  pointer-events: none;
+}
+.coord.rank {
+  top: 1px;
+  left: 2px;
+}
+.coord.file {
+  bottom: 1px;
+  right: 2px;
+}
+.sq.light .coord {
+  color: #4f7a3f; /* green on a white square */
+}
+.sq.dark .coord {
+  color: #ffffff; /* white on a green square */
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+
+/* --- Player bars --------------------------------------------------------- */
+.player-bar {
+  width: 100%;
+  max-width: var(--board-size, 560px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 5px;
+  background: linear-gradient(180deg, var(--pbar-top), var(--pbar-bottom));
+  border: 1px solid var(--border);
+  border-radius: 999px; /* curvy "card" bar, like the reference pic */
+  box-shadow: 0 1px 3px var(--shadow);
+}
+.pb-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pb-avatar {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--panel-head);
+  border: 1px solid var(--border);
+  /* placeholder (initials) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-bright);
+  text-transform: uppercase;
+  user-select: none;
+}
+.pb-title {
+  color: var(--title);
+  font-weight: 700;
+  font-size: 12px;
+}
+.pb-name {
+  color: var(--text-bright);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pb-rating {
+  color: var(--result-draw);
+  font-size: 13px;
+}
+.pb-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+.pb-clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  color: var(--text-bright);
+}
+.pb-clock.low {
+  color: var(--result-loss);
+}
+.pb-result {
+  font-weight: 700;
+  font-size: 16px;
+}
+.pb-result.win {
+  color: var(--result-win);
+}
+.pb-result.loss {
+  color: var(--result-loss);
+}
+.pb-result.draw {
+  color: var(--result-draw);
+}
+
+/* --- Right column: move list + controls ---------------------------------- */
+.gv-moves {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  /* Capped to ~10 move rows (row ≈ 27px) and scrolls internally, so even a
+     finished game's full move list stays a short scrollable box instead of
+     growing down the column. Sizes to content when the game is shorter. */
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 270px;
+  overflow-y: auto;
+}
+.move-list {
+  display: flex;
+  flex-direction: column;
+}
+.ml-row {
+  display: grid;
+  grid-template-columns: 38px 1fr 1fr;
+  align-items: stretch;
+}
+.ml-row:nth-child(even) {
+  background: var(--zebra);
+}
+.ml-num {
+  color: var(--result-draw);
+  font-size: 13px;
+  padding: 3px 6px;
+  display: flex;
+  align-items: center;
+}
+.ml-move {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 6px;
+  cursor: pointer;
+}
+.ml-move:hover {
+  background: var(--panel-head);
+}
+.ml-move.current {
+  background: var(--nav-pill, #f5831f);
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--accent-glow);
+}
+.ml-move.current .ml-san {
+  color: #fff;
+}
+.ml-move.current .ml-eval {
+  color: rgba(255, 255, 255, 0.8);
+}
+.ml-move.empty {
+  cursor: default;
+}
+.ml-san {
+  color: var(--text-bright);
+}
+.ml-eval {
+  color: var(--result-draw);
+  font-size: 11px;
+}
+.ml-more {
+  text-align: center;
+  color: var(--result-draw);
+  font-size: 14px;
+  line-height: 1;
+  padding: 4px 0 2px;
+  letter-spacing: 2px;
+}
+.ml-result {
+  text-align: center;
+  padding: 10px 6px 12px;
+  border-top: 1px solid var(--border);
+}
+.ml-result-score {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-bright);
+}
+.ml-result-word {
+  font-size: 12px;
+  color: var(--result-draw);
+  margin-top: 2px;
+}
+
+/* --- Full tree view (exploring, Phase 5) --------------------------------- */
+.ml-tree {
+  padding: 8px 10px;
+  line-height: 1.9;
+  word-break: break-word;
+}
+.ml-tree .ml-move {
+  display: inline;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+.ml-tnum {
+  color: var(--result-draw);
+  font-size: 12px;
+  margin-left: 5px;
+}
+.ml-tnum:first-child {
+  margin-left: 0;
+}
+.ml-start {
+  cursor: pointer;
+  color: var(--result-draw);
+  padding: 1px 5px;
+  border-radius: 3px;
+  margin-right: 2px;
+}
+.ml-var {
+  color: var(--text);
+  font-size: 0.92em;
+}
+.ml-var .ml-san {
+  color: var(--text);
+}
+
+/* Explore view: a variation is one inline, flowing, grey row (Lichess-style) */
+.ml-varline {
+  padding: 4px 10px 4px 22px;
+  background: var(--varline-bg);
+  color: var(--text);
+  font-size: 0.95em;
+  line-height: 1.7;
+  word-break: break-word;
+}
+.ml-varline .ml-move {
+  display: inline;
+  padding: 1px 3px;
+}
+.ml-varline .ml-san {
+  color: var(--text);
+}
+.ml-vnum {
+  color: var(--result-draw);
+  font-size: 11px;
+  margin: 0 2px 0 4px;
+}
+.ml-vnum:first-child {
+  margin-left: 0;
+}
+.ml-paren .ml-san {
+  color: var(--text);
+}
+.ml-startrow .ml-start {
+  color: var(--result-draw);
+  cursor: pointer;
+  padding: 3px 6px;
+}
+.ml-startrow .ml-start.current {
+  background: var(--nav-pill, #f5831f);
+  color: #fff;
+  border-radius: 3px;
+}
+
+/* --- Variation context menu (Phase 5b) ----------------------------------- */
+.ctx-menu {
+  position: fixed;
+  z-index: 50;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px var(--shadow);
+  padding: 4px;
+  min-width: 150px;
+}
+.ctx-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  color: var(--text-bright);
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ctx-item:hover {
+  background: var(--panel-head);
+}
+
+/* --- Engine box (§5.4, §5.5) --------------------------------------------- */
+.engine-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  flex: 0 0 auto; /* fixed above the scrolling move list */
+}
+/* Engine header: [switch] [big eval] … [SF 19 lite · depth] */
+.engine-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+}
+.engine-switch {
+  flex: 0 0 auto;
+  position: relative;
+  width: 46px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--toggle-off);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.engine-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #e8e8e8;
+  transition: transform 0.15s ease;
+}
+.engine-switch.on {
+  background: var(--result-win);
+  border-color: var(--result-win);
+}
+.engine-switch.on .engine-switch-knob {
+  transform: translateX(22px);
+  background: #fff;
+}
+.engine-switch:focus-visible {
+  outline: 2px solid var(--nav-pill, #f5831f);
+  outline-offset: 2px;
+}
+.eval-text {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.eval-text.off {
+  /* "Analyze" label beside the switch while the engine is off */
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.engine-info {
+  margin-left: auto;
+  text-align: right;
+  font-size: 11px;
+  color: var(--result-draw);
+}
+.engine-lines {
+  margin-top: 6px;
+  min-height: 18px;
+}
+.engine-line {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.5;
+  word-break: break-word;
+}
+.engine-line-eval {
+  flex: 0 0 auto;
+  min-width: 46px;
+  font-weight: 600;
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+}
+.engine-line-moves {
+  flex: 1 1 auto;
+}
+.live-btn {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-bottom: 8px;
+  background: var(--tl-live, #dc2626);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  padding: 6px 14px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+.live-btn:hover {
+  filter: brightness(1.1);
+}
+
+.gv-controls {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0;
+  justify-content: center;
+  flex: 0 0 auto; /* pinned above the scrolling move list */
+}
+.gv-btn {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text-bright);
+  border-radius: var(--radius);
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.gv-btn:hover {
+  background: var(--panel-head);
+  border-color: var(--accent);
+  color: var(--accent-bright);
+}
+
+/* --- Narrow screens: stack per §5.4 (board · engine+moves · game list) ---- */
+@media (max-width: 900px) {
+  .game-view {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .gv-center {
+    order: 1;
+  }
+  .gv-right {
+    order: 2;
+  }
+  .gv-left {
+    order: 3;
+  }
+  .board-row,
+  .board-wrap,
+  .player-bar {
+    max-width: 100%;
+  }
+  /* Stacked phone layout: undo the desktop viewport caps so the page scrolls
+     normally; arrows stay pinned above the moves via the column reorder. */
+  .gv-left,
+  .gv-right {
+    position: static;
+    max-height: none;
+    display: block;
+    min-height: 0;
+  }
+  .gv-left .gl-list {
+    overflow: visible;
+  }
+  .gv-moves {
+    max-height: none;
+    flex: none;
+  }
+  .pb-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 13px;
+  }
+}
