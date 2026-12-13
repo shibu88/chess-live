@@ -14,10 +14,14 @@ import { toWhiteScore, formatEval } from '../lib/eval.js';
 import { sideToMoveOf } from '../live/liveRound.js';
 import { formatClock } from '../lib/time.js';
 
-export const THINK_THRESHOLD_SEC = 180; // only read "long" thinks
+export const THINK_THRESHOLD_SEC = 60; // read thinks of a minute or more
 const MAX_PLIES = 8;
 const MATCH_BANNER_MS = 10000;
-const ANALYSE_OPTS = { depth: 18, multipv: 3, movetime: 4000 }; // depth 18 or 4 s
+// One deep MultiPV-3 search (no movetime cap) that keeps deepening while the
+// player keeps thinking — its `info` lines stream progressively better candidate
+// moves. Because it holds the shared engine for the think, the Win Chances card
+// reads its WDL from the same stream instead of competing for the engine.
+const ANALYSE_OPTS = { depth: 40, multipv: 3 };
 
 function el(cls, text) {
   const d = document.createElement('div');
@@ -35,6 +39,7 @@ export function createMindReader(cardEl, { engineQueue, getContext }) {
   let steps = [{ fen: null, from: null, to: null }]; // pvToFens of the selected line
   let autoplayIdx = 0;
   let matchedBanner = null; // { lineIdx, until }
+  let lineDepth = 0; // deepest ply the current search has reached (shown in the UI)
   let destroyed = false;
 
   const bannerActive = () => matchedBanner && Date.now() < matchedBanner.until;
@@ -43,6 +48,7 @@ export function createMindReader(cardEl, { engineQueue, getContext }) {
     targetFen = fen;
     lines = [];
     searchedFen = null;
+    lineDepth = 0;
     selectedLine = 0;
     autoplayIdx = 0;
     steps = [{ fen, from: null, to: null }];
@@ -67,6 +73,7 @@ export function createMindReader(cardEl, { engineQueue, getContext }) {
       pvUci: info.pvUci,
       fen: info.fen,
     };
+    if (info.depth) lineDepth = Math.max(lineDepth, info.depth);
     if (idx === selectedLine) rebuildSteps();
     render();
   });
@@ -234,7 +241,7 @@ export function createMindReader(cardEl, { engineQueue, getContext }) {
       return;
     }
 
-    cardEl.append(el('mr-cand-label', 'Candidate lines'));
+    cardEl.append(el('mr-cand-label', lineDepth ? `Candidate lines · depth ${lineDepth}` : 'Candidate lines'));
     const linesEl = el('mr-cands');
     lines.forEach((line, i) => {
       if (!line || !line.pvUci) return;
