@@ -12,7 +12,7 @@ import { renderBoard } from '../ui/board.js';
 import { pvToSan, pvToFens } from '../lib/pgn.js';
 import { toWhiteScore, formatEval } from '../lib/eval.js';
 import { sideToMoveOf } from '../live/liveRound.js';
-import { formatThinkTime } from '../lib/time.js';
+import { formatClock } from '../lib/time.js';
 
 export const THINK_THRESHOLD_SEC = 180; // only read "long" thinks
 const MAX_PLIES = 8;
@@ -140,12 +140,33 @@ export function createMindReader(cardEl, { engineQueue, getContext }) {
     render();
   }
 
-  function playerName(side) {
-    const p = side === 'black' ? getContext().players?.[1] : getContext().players?.[0];
-    return (p && p.name) || (side === 'black' ? 'Black' : 'White');
+  function playerName(color) {
+    const p = color === 'black' ? getContext().players?.[1] : getContext().players?.[0];
+    return (p && p.name) || (color === 'black' ? 'Black' : 'White');
+  }
+  function clockOf(color) {
+    const ctx = getContext();
+    return color === 'black' ? ctx.blackClock : ctx.whiteClock;
+  }
+  // mm:ss (or h:mm:ss) for an elapsed think, via the clock formatter.
+  function fmtThink(sec) {
+    return formatClock(Math.max(0, Math.floor(sec)) * 100);
+  }
+  function moveNumberOf(fen) {
+    const n = fen && fen.split(' ')[5];
+    return n ? Number(n) : null;
   }
 
-  function miniBoard(orientation) {
+  // A player strip (colour chip · name · clock) above/below the imagined board.
+  function playerRow(color) {
+    const row = el('mr-player');
+    row.append(el(`mr-chip mr-chip-${color}`), el('mr-player-name', playerName(color)));
+    const clk = clockOf(color);
+    if (clk != null) row.append(el('mr-player-clock', formatClock(clk)));
+    return row;
+  }
+
+  function boardStep(orientation) {
     if (steps.length <= 1) rebuildSteps();
     const wrap = el('mr-board');
     const step = steps[Math.min(autoplayIdx, steps.length - 1)] || steps[0];
@@ -157,6 +178,16 @@ export function createMindReader(cardEl, { engineQueue, getContext }) {
     return wrap;
   }
 
+  // The "imagined, not played" board framed by both players' names + clocks.
+  function imaginedBoard(ctx) {
+    const wrap = el('mr-imagined');
+    wrap.append(el('mr-imagined-label', 'Imagined · not played'));
+    const topColor = ctx.orientation === 'black' ? 'white' : 'black';
+    const botColor = topColor === 'white' ? 'black' : 'white';
+    wrap.append(playerRow(topColor), boardStep(ctx.orientation), playerRow(botColor));
+    return wrap;
+  }
+
   function render() {
     if (destroyed) return;
     const ctx = getContext();
@@ -164,8 +195,10 @@ export function createMindReader(cardEl, { engineQueue, getContext }) {
     if (!ctx.enabled) return;
 
     if (bannerActive()) {
-      cardEl.append(el('mr-banner', `✓ Line ${matchedBanner.lineIdx + 1} played`));
-      cardEl.append(miniBoard(ctx.orientation));
+      const line = lines[matchedBanner.lineIdx];
+      const san = line && line.pvUci ? pvToSan(line.fen, line.pvUci.slice(0, 1), 1) : '';
+      cardEl.append(el('mr-banner', `✓ Predicted — ${san} played`));
+      cardEl.append(imaginedBoard(ctx));
       return;
     }
     if (!ctx.live) {
@@ -184,26 +217,29 @@ export function createMindReader(cardEl, { engineQueue, getContext }) {
     }
 
     const side = sideToMoveOf(targetFen);
-    const header = el('mr-header');
-    header.textContent = `${playerName(side)} is thinking for ${formatThinkTime(
-      thinkSec,
-    )} — may be calculating:`;
-    cardEl.append(header);
+    const moveNo = moveNumberOf(targetFen);
+
+    // Thinking header: big player name + elapsed think time, and the move number.
+    const think = el('mr-think');
+    think.append(el('mr-think-name', playerName(side)));
+    think.append(el('mr-think-time', `Thinking ${fmtThink(thinkSec)}`));
+    cardEl.append(think);
+    if (moveNo) cardEl.append(el('mr-move', `Move ${moveNo}`));
 
     if (!lines.some((l) => l && l.pvUci)) {
       cardEl.append(el('mr-note', 'Reading the position…'));
+      cardEl.append(imaginedBoard(ctx));
       return;
     }
 
-    const body = el('mr-body');
-    const linesEl = el('mr-lines');
+    cardEl.append(el('mr-cand-label', 'Candidate lines'));
+    const linesEl = el('mr-cands');
     lines.forEach((line, i) => {
       if (!line || !line.pvUci) return;
-      const row = el('mr-line' + (i === selectedLine ? ' selected' : ''));
+      const row = el('mr-cand' + (i === selectedLine ? ' selected' : ''));
       row.append(
-        el('mr-line-label', `Line ${i + 1}`),
-        el('mr-line-eval', formatEval(line.white)),
-        el('mr-line-moves', pvToSan(line.fen, line.pvUci, MAX_PLIES)),
+        el('mr-cand-eval', formatEval(line.white)),
+        el('mr-cand-line', pvToSan(line.fen, line.pvUci, i === selectedLine ? MAX_PLIES : 2)),
       );
       row.addEventListener('click', () => {
         selectedLine = i;
@@ -213,8 +249,8 @@ export function createMindReader(cardEl, { engineQueue, getContext }) {
       });
       linesEl.append(row);
     });
-    body.append(linesEl, miniBoard(ctx.orientation));
-    cardEl.append(body);
+    cardEl.append(linesEl);
+    cardEl.append(imaginedBoard(ctx));
   }
 
   const timer = setInterval(tick, 1000);

@@ -315,6 +315,8 @@ function renderViewer(wrap, { e, game, parsed, tourId, roundId, gameId }) {
         orientation: state.orientation,
         lastUpdateAt: liveEntry.lastUpdateAt,
         players,
+        whiteClock: clockFor('white'),
+        blackClock: clockFor('black'),
         analyzeOn,
         allRunning,
       };

@@ -142,59 +142,83 @@
   font-size: 13px;
   margin-top: 6px;
 }
-.mr-header {
-  color: var(--text-bright);
-  font-size: 13px;
-  margin: 6px 0 8px;
-}
 .mr-banner {
   color: var(--result-win);
   font-weight: 700;
   font-size: 14px;
   margin: 6px 0 8px;
 }
-.mr-body {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-}
-.mr-lines {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.mr-line {
+/* Thinking header: big player name + elapsed think time. */
+.mr-think {
   display: flex;
   align-items: baseline;
-  gap: 6px;
-  padding: 3px 6px;
-  border-radius: var(--radius);
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+.mr-think-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-bright);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mr-think-time {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.mr-move {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--result-draw);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+/* Candidate lines */
+.mr-cand-label {
+  margin: 10px 0 4px;
+  font-size: 11px;
+  color: var(--result-draw);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.mr-cands {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.mr-cand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 7px;
+  border-left: 3px solid transparent;
+  border-radius: 0 var(--radius) var(--radius) 0;
   cursor: pointer;
   font-size: 13px;
-  border: 1px solid transparent;
-}
-.mr-line:hover {
   background: var(--panel-head);
 }
-.mr-line.selected {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent-glow);
+.mr-cand:hover {
+  filter: brightness(1.08);
 }
-.mr-line-label {
-  flex: 0 0 auto;
-  color: var(--result-draw);
-  font-size: 11px;
+.mr-cand.selected {
+  border-left-color: var(--accent);
+  background: var(--accent-glow);
 }
-.mr-line-eval {
+.mr-cand-eval {
   flex: 0 0 auto;
   min-width: 42px;
   font-weight: 600;
   color: var(--text-bright);
   font-variant-numeric: tabular-nums;
 }
-.mr-line-moves {
+.mr-cand-line {
   flex: 1 1 auto;
   min-width: 0;
   color: var(--text);
@@ -202,23 +226,57 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.mr-board {
-  flex: 0 0 auto;
-  width: 150px;
-  max-width: 45%;
+/* "Imagined · not played" board framed by both players' name + clock. */
+.mr-imagined {
+  margin-top: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
 }
-@media (max-width: 900px) {
-  .mr-body {
-    flex-direction: column;
-    align-items: center;
-  }
-  .mr-lines {
-    width: 100%;
-  }
-  .mr-board {
-    width: 170px;
-    max-width: 60%;
-  }
+.mr-imagined-label {
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #fff;
+  background: var(--accent);
+}
+.mr-player {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.mr-chip {
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+}
+.mr-chip-white {
+  background: var(--eval-white);
+}
+.mr-chip-black {
+  background: var(--eval-black);
+}
+.mr-player-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-bright);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mr-player-clock {
+  flex: 0 0 auto;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.mr-board {
+  width: 100%;
 }
 
 /* --- Board (§4.3) --------------------------------------------------------- */
