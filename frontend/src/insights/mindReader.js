@@ -170,8 +170,10 @@ export function createMindReader(cardEl, { engineQueue, getContext }) {
     if (steps.length <= 1) rebuildSteps();
     const wrap = el('mr-board');
     const step = steps[Math.min(autoplayIdx, steps.length - 1)] || steps[0];
+    const fen = step.fen || targetFen;
+    if (!fen) return wrap; // no position resolved yet — empty board, never pass null
     renderBoard(wrap, {
-      fen: step.fen || targetFen,
+      fen,
       orientation,
       lastMove: step.from ? { from: step.from, to: step.to } : null,
     });
@@ -254,7 +256,7 @@ export function createMindReader(cardEl, { engineQueue, getContext }) {
   }
 
   const timer = setInterval(tick, 1000);
-  render();
+  tick(); // sets targetFen from the live tip before the first paint
 
   function destroy() {
     destroyed = true;

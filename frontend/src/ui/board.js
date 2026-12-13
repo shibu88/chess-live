@@ -13,6 +13,7 @@ export function isLightSquare(file, rank) {
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 
 function fenToPieces(fen) {
+  if (!fen) return {}; // no position yet → render an empty board, never crash
   const rows = fen.split(' ')[0].split('/'); // rows[0] = rank 8
   const pieces = {};
   for (let r = 0; r < 8; r++) {
