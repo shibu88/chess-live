@@ -25,6 +25,7 @@ const back = document.createElement('a');
 back.className = 'site-back';
 back.textContent = '←'; // ←
 back.title = 'Back';
+back.setAttribute('aria-label', 'Back'); // the glyph alone is not a clear name for screen readers
 back.hidden = true;
 
 // The back arrow retraces the user's own in-app steps, like the browser's back
@@ -111,6 +112,7 @@ header.append(back, brand, headerSearch, nav);
 // Status banner (e.g. "Lichess is busy — retrying in 60 s").
 const banner = document.createElement('div');
 banner.className = 'status-banner';
+banner.setAttribute('role', 'status'); // politely announce "Lichess is busy…" to screen readers
 banner.hidden = true;
 onStatus((message) => {
   if (message) {
@@ -123,12 +125,26 @@ onStatus((message) => {
 
 const main = document.createElement('main');
 main.className = 'site-main';
+main.id = 'main';
+main.tabIndex = -1; // programmatic focus target (skip link + route changes)
 
 const footer = document.createElement('footer');
 footer.className = 'site-footer';
 footer.textContent = 'Live games via the free Lichess broadcast service';
 
-app.append(header, banner, main, footer);
+// Skip link: first thing a keyboard user tabs to, jumps past the header to the
+// content. Uses JS focus (not an href fragment) so it doesn't touch the hash router.
+const skip = document.createElement('a');
+skip.className = 'skip-link';
+skip.href = '#main';
+skip.textContent = 'Skip to content';
+skip.addEventListener('click', (e) => {
+  e.preventDefault();
+  main.focus();
+  main.scrollIntoView();
+});
+
+app.append(skip, header, banner, main, footer);
 
 // --- Hash router ------------------------------------------------------------
 // #/                              -> home
@@ -300,9 +316,14 @@ const ROUTE_TITLES = {
   points: `Points table · ${SITE_NAME}`,
 };
 
+let hasRendered = false;
 function render() {
   const route = parseHash();
   main.replaceChildren(); // clear previous view
+  // On a route change (not the first paint), move focus into the new view so
+  // keyboard and screen-reader users aren't stranded on the removed element.
+  if (hasRendered) main.focus({ preventScroll: true });
+  hasRendered = true;
   setActiveNav(route.name);
   setHeaderChrome(route);
   // The single-tournament landing (and the views, once loaded) use SITE_NAME.
