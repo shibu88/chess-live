@@ -221,7 +221,18 @@ export function createMindReader(cardEl, { engineQueue, getContext }) {
 
     const thinkSec = ctx.lastUpdateAt ? (Date.now() - ctx.lastUpdateAt) / 1000 : 0;
     if (thinkSec < THINK_THRESHOLD_SEC) {
-      cardEl.append(el('mr-note', 'Waiting for a long think…'));
+      // Count up toward the activation cut-off so the wait is visible, e.g. 0:45 / 1:00.
+      const wait = el('mr-wait');
+      wait.append(el('mr-wait-label', 'Mind Reader reads once the think passes'));
+      wait.append(
+        el('mr-wait-time', `${fmtThink(thinkSec)} / ${fmtThink(THINK_THRESHOLD_SEC)}`),
+      );
+      const bar = el('mr-wait-bar');
+      const fill = el('mr-wait-fill');
+      fill.style.width = `${Math.min(100, (thinkSec / THINK_THRESHOLD_SEC) * 100).toFixed(1)}%`;
+      bar.append(fill);
+      wait.append(bar);
+      cardEl.append(wait);
       return;
     }
 
