@@ -117,6 +117,7 @@ export function renderGameList(container, opts) {
   back.href = backHref || '#/';
   back.textContent = '‹';
   back.title = 'Back';
+  back.setAttribute('aria-label', 'Back to rounds');
   const name = document.createElement('span');
   name.className = 'gl-round';
   name.textContent = round?.name || '';
@@ -125,6 +126,7 @@ export function renderGameList(container, opts) {
   searchBtn.type = 'button';
   searchBtn.textContent = '🔍';
   searchBtn.title = 'Filter by player';
+  searchBtn.setAttribute('aria-label', 'Filter by player');
   head.append(back, name, searchBtn);
   container.append(head);
 
@@ -132,6 +134,7 @@ export function renderGameList(container, opts) {
   filterBox.type = 'text';
   filterBox.className = 'gl-filter';
   filterBox.placeholder = 'Filter by player…';
+  filterBox.setAttribute('aria-label', 'Filter games by player');
   filterBox.hidden = true;
   container.append(filterBox);
 

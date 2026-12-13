@@ -102,6 +102,27 @@ a:hover {
   outline-offset: 2px;
 }
 
+/* Skip-to-content link: off-screen until focused by keyboard. */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 100;
+  padding: 8px 12px;
+  background: var(--panel);
+  color: var(--text-bright);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius, 6px);
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: 8px;
+}
+/* Route-change focus moves to <main> programmatically; don't draw a box round it. */
+.site-main:focus {
+  outline: none;
+}
+
 #app {
   display: flex;
   flex-direction: column;

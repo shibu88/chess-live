@@ -195,6 +195,7 @@ export function renderHome(main) {
   function applyCollapsed() {
     collapseBtn.textContent = collapsed ? '▸' : '▾';
     collapseBtn.setAttribute('aria-expanded', String(!collapsed));
+    collapseBtn.setAttribute('aria-label', collapsed ? 'Expand top tournaments' : 'Collapse top tournaments');
     body.hidden = collapsed;
   }
   applyCollapsed();

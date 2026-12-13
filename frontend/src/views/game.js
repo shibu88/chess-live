@@ -403,8 +403,12 @@ function renderViewer(wrap, { e, game, parsed, tourId, roundId, gameId }) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'gv-btn';
-    b.textContent = label;
+    const glyph = document.createElement('span');
+    glyph.setAttribute('aria-hidden', 'true'); // symbol is decorative; name comes from aria-label
+    glyph.textContent = label;
+    b.append(glyph);
     b.title = title;
+    b.setAttribute('aria-label', title);
     b.addEventListener('click', fn);
     controls.append(b);
   }
