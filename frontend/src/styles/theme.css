@@ -1,0 +1,323 @@
+/* Chess Live — theming (SPEC §4.1). Dark is the default; a light override follows.
+   Both keep the Lichess brown board (§4.3) and blue accent; only the UI chrome and
+   a few background-dependent surfaces switch. Toggle sets <html data-theme>. */
+:root {
+  /* Dark is the default: near-black warm page, dark-grey cards, orange accent
+     (XenoTech-style). The whole UI is driven from --accent, so the scheme can be
+     re-tinted from one line. Board stays Lichess brown (see game.css §4.3). */
+  --page: #0f0e0d;
+  --panel: #1a1917; /* cards / panels */
+  --panel-head: #26241f; /* panel headers / hover */
+  --border: #312e29;
+  --text: #a8a39b;
+  --text-bright: #f3efe8;
+
+  --title: #e0922e; /* GM/IM/FM… titles, bold (warm, ties to accent) */
+  --result-win: #6fae3a; /* "1" */
+  --result-loss: #e5533b; /* "0" */
+  --result-draw: #857f76; /* "½" */
+
+  /* Accent (orange) — one source of truth for every active/current surface. */
+  --accent: #f5831f;
+  --accent-bright: #ff9b3d; /* hover / lit edge */
+  --accent-glow: rgba(245, 131, 31, 0.33); /* soft halo on active controls */
+  --nav-pill: var(--accent); /* active pill / current-move accent */
+  --current-row: #2e2014; /* selected game row — dark brown, both themes */
+  --link-hover: #ffffff;
+
+  /* Surfaces that depend on a dark vs light background */
+  --zebra: rgba(255, 255, 255, 0.025); /* even move-list rows */
+  --varline-bg: rgba(255, 255, 255, 0.03); /* explore variation rows */
+  --eval-black: #2a2724; /* eval bar — Black's share */
+  --eval-white: #efe9e0; /* eval bar — White's share */
+  --mini-eval-black: #0c0b0a; /* game-list mini eval bar */
+  --pbar-top: #221f1b; /* player bar gradient top */
+  --pbar-bottom: #1a1816; /* player bar gradient bottom */
+  --toggle-off: #322f2a; /* engine switch, off track */
+  --flag-box: #2a2724; /* 3-letter flag fallback box */
+  --shadow: rgba(0, 0, 0, 0.5);
+
+  --radius: 6px;
+  --radius-lg: 12px; /* bigger cards */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+}
+
+/* Light theme — only the tokens that must change for a light bg. Accent stays
+   orange (inherited via --nav-pill: var(--accent)). */
+:root[data-theme='light'] {
+  --page: #efece6;
+  --panel: #ffffff;
+  --panel-head: #e8e4dd;
+  --border: #d9d4cb;
+  --text: #55504a;
+  --text-bright: #211e1a;
+  --result-draw: #6f6a63;
+
+  --accent-glow: rgba(245, 131, 31, 0.22);
+  --link-hover: #000000;
+
+  --zebra: rgba(0, 0, 0, 0.028);
+  --varline-bg: rgba(0, 0, 0, 0.035);
+  --eval-black: #45423e;
+  --eval-white: #efede8;
+  --mini-eval-black: #45423e;
+  --pbar-top: #ffffff;
+  --pbar-bottom: #f1efea;
+  --toggle-off: #c7c3bc;
+  --flag-box: #e0ddd7;
+  --shadow: rgba(0, 0, 0, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.4;
+  min-height: 100vh;
+}
+
+a {
+  color: var(--text-bright);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--link-hover);
+}
+
+/* Keyboard focus ring in the accent colour, app-wide */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Header */
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.site-header .brand {
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--text-bright);
+}
+.site-header nav {
+  display: flex;
+  gap: 16px;
+  margin-left: auto; /* push nav (About) to the top-right corner */
+}
+.site-header nav a.active {
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+/* Theme (dark/light) slide switch — same style as the Analyze toggle. Sun and
+   moon at the two ends, a knob that slides between them. Sits left of About. */
+.theme-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--toggle-off);
+  cursor: pointer;
+}
+.theme-switch-ico {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text);
+  pointer-events: none;
+  z-index: 1;
+}
+.theme-switch-ico.sun {
+  left: 6px;
+}
+.theme-switch-ico.moon {
+  right: 6px;
+}
+.theme-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text-bright);
+  transform: translateX(28px); /* dark (default): knob on the moon side */
+  transition: transform 0.15s ease;
+  z-index: 2;
+}
+.theme-switch.light .theme-switch-knob {
+  transform: translateX(0); /* light: knob on the sun side */
+}
+.theme-switch:focus-visible {
+  outline: 2px solid var(--nav-pill);
+  outline-offset: 2px;
+}
+
+/* Back arrow (tournament/game pages) */
+.site-back {
+  font-size: 22px;
+  line-height: 1;
+  color: var(--text-bright);
+  text-decoration: none;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.site-back:hover {
+  background: var(--panel-head);
+}
+
+/* On a sub-page: back (left) · Home (centre) · About (right). */
+.site-header.subpage {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 12px;
+}
+.site-header.subpage .site-back {
+  justify-self: start;
+}
+.site-header.subpage .brand {
+  justify-self: center;
+}
+.site-header.subpage nav {
+  justify-self: end;
+  margin-left: 0;
+}
+
+/* Header tournament search (home page) */
+.header-search {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 440px;
+  margin: 0 auto; /* sit between the brand and nav */
+}
+.header-search-input {
+  width: 100%;
+  background: var(--page);
+  color: var(--text-bright);
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 4px);
+  padding: 7px 12px;
+  font-size: 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.header-search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.header-search-input::placeholder {
+  color: var(--text);
+}
+.header-search-results {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 4px);
+  max-height: 60vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 24px var(--shadow);
+}
+.header-search-results:empty {
+  display: none;
+}
+.header-search-results li {
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.header-search-results li:last-child {
+  border-bottom: none;
+}
+.header-search-results li:hover {
+  background: var(--panel-head);
+  color: var(--text-bright);
+}
+
+/* Status banner (e.g. "Lichess is busy") */
+.status-banner {
+  padding: 8px 20px;
+  background: var(--panel-head);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-bright);
+  font-size: 13px;
+}
+
+/* Main view area */
+.site-main {
+  flex: 1;
+  padding: 20px;
+}
+
+/* Footer */
+.site-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  color: var(--result-draw);
+  font-size: 13px;
+}
+
+/* Reusable panel */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+/* Narrow screens: tighter gutters so it works down to 375px */
+@media (max-width: 600px) {
+  .site-header {
+    gap: 14px;
+    padding: 10px 14px;
+  }
+  .site-header .brand {
+    font-size: 16px;
+  }
+  .site-main {
+    padding: 14px;
+  }
+  .panel {
+    padding: 12px;
+  }
+}

@@ -1,7 +1,0 @@
-node_modules/
-dist/
-dist-wcc/
-public/engine/
-
-# Local Netlify folder
-.netlify

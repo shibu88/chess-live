@@ -1,0 +1,231 @@
+// Mind Reader (Insights tab). During a live game, once the side to move has been
+// thinking past a threshold, show the engine's top-3 candidate lines and a small
+// read-only board that auto-plays the selected line; when the move is finally
+// played, flag which line (if any) matched. Inert outside a live game; respects
+// the on/off toggle and document.hidden.
+//
+// Engine access goes through the shared `engineQueue`. To avoid two features
+// driving different searches at once, Mind Reader issues its OWN search only when
+// Analyze is off and no sweep is running; when Analyze is on it reuses the info
+// Analyze already streams for the live tip (same `onInfo` fan-out).
+import { renderBoard } from '../ui/board.js';
+import { pvToSan, pvToFens } from '../lib/pgn.js';
+import { toWhiteScore, formatEval } from '../lib/eval.js';
+import { sideToMoveOf } from '../live/liveRound.js';
+import { formatThinkTime } from '../lib/time.js';
+
+export const THINK_THRESHOLD_SEC = 180; // only read "long" thinks
+const MAX_PLIES = 8;
+const MATCH_BANNER_MS = 10000;
+const ANALYSE_OPTS = { depth: 18, multipv: 3, movetime: 4000 }; // depth 18 or 4 s
+
+function el(cls, text) {
+  const d = document.createElement('div');
+  d.className = cls;
+  if (text != null) d.textContent = text;
+  return d;
+}
+
+export function createMindReader(cardEl, { engineQueue, getContext }) {
+  let targetFen = null; // the position we're reading
+  let lines = []; // index 0..2 -> { white, pvUci, fen }
+  let searchedFen = null; // fen we issued our OWN search for
+  let ownSearch = false; // our own search is in flight
+  let selectedLine = 0;
+  let steps = [{ fen: null, from: null, to: null }]; // pvToFens of the selected line
+  let autoplayIdx = 0;
+  let matchedBanner = null; // { lineIdx, until }
+  let destroyed = false;
+
+  const bannerActive = () => matchedBanner && Date.now() < matchedBanner.until;
+
+  function resetForPosition(fen) {
+    targetFen = fen;
+    lines = [];
+    searchedFen = null;
+    selectedLine = 0;
+    autoplayIdx = 0;
+    steps = [{ fen, from: null, to: null }];
+  }
+
+  function rebuildSteps() {
+    const line = lines[selectedLine];
+    steps =
+      line && line.pvUci
+        ? pvToFens(targetFen, line.pvUci, MAX_PLIES)
+        : [{ fen: targetFen, from: null, to: null }];
+    if (autoplayIdx >= steps.length) autoplayIdx = 0;
+  }
+
+  const offInfo = engineQueue.onInfo((info) => {
+    if (destroyed || !info || info.fen !== targetFen) return;
+    if (!getContext().enabled) return;
+    const idx = (info.multipv || 1) - 1;
+    if (idx < 0 || idx >= 3) return;
+    lines[idx] = {
+      white: toWhiteScore(info.score, sideToMoveOf(info.fen)),
+      pvUci: info.pvUci,
+      fen: info.fen,
+    };
+    if (idx === selectedLine) rebuildSteps();
+    render();
+  });
+
+  const onVisibility = () => render();
+  document.addEventListener('visibilitychange', onVisibility);
+
+  function tick() {
+    if (destroyed) return;
+    const ctx = getContext();
+
+    if (!ctx.enabled || document.hidden) {
+      render();
+      return;
+    }
+
+    // While the matched-line banner is up, freeze on the matched position.
+    if (bannerActive()) {
+      if (steps.length > 1) autoplayIdx = (autoplayIdx + 1) % steps.length;
+      render();
+      return;
+    }
+    matchedBanner = null;
+
+    if (ctx.tipFen && ctx.tipFen !== targetFen) resetForPosition(ctx.tipFen);
+
+    const thinkSec = ctx.lastUpdateAt ? (Date.now() - ctx.lastUpdateAt) / 1000 : 0;
+    const overThreshold = ctx.live && ctx.atTip && thinkSec >= THINK_THRESHOLD_SEC;
+
+    // Drive our own search once per position, only when it won't fight Analyze.
+    if (
+      overThreshold &&
+      !ownSearch &&
+      searchedFen !== targetFen &&
+      !ctx.analyzeOn &&
+      !ctx.allRunning
+    ) {
+      searchedFen = targetFen;
+      ownSearch = true;
+      engineQueue
+        .analyse(ctx.tipFen, ANALYSE_OPTS)
+        .catch(() => {})
+        .finally(() => {
+          ownSearch = false;
+        });
+    }
+
+    if (steps.length > 1) autoplayIdx = (autoplayIdx + 1) % steps.length;
+    render();
+  }
+
+  // Called from game.js after a live move lands.
+  function onLiveMove(tipNode) {
+    if (destroyed || !tipNode || !tipNode.parent) return;
+    if (tipNode.parent.fen !== targetFen) return; // not a single move from our position
+    const from = tipNode.from;
+    const to = tipNode.to;
+    const promo = (tipNode.uci && tipNode.uci[4]) || '';
+    if (!from || !to) return;
+    for (let i = 0; i < lines.length; i++) {
+      const u = lines[i] && lines[i].pvUci && lines[i].pvUci[0];
+      if (!u) continue;
+      if (u.slice(0, 2) === from && u.slice(2, 4) === to && (!u[4] || !promo || u[4] === promo)) {
+        matchedBanner = { lineIdx: i, until: Date.now() + MATCH_BANNER_MS };
+        selectedLine = i;
+        rebuildSteps();
+        autoplayIdx = 0;
+        break;
+      }
+    }
+    render();
+  }
+
+  function playerName(side) {
+    const p = side === 'black' ? getContext().players?.[1] : getContext().players?.[0];
+    return (p && p.name) || (side === 'black' ? 'Black' : 'White');
+  }
+
+  function miniBoard(orientation) {
+    if (steps.length <= 1) rebuildSteps();
+    const wrap = el('mr-board');
+    const step = steps[Math.min(autoplayIdx, steps.length - 1)] || steps[0];
+    renderBoard(wrap, {
+      fen: step.fen || targetFen,
+      orientation,
+      lastMove: step.from ? { from: step.from, to: step.to } : null,
+    });
+    return wrap;
+  }
+
+  function render() {
+    if (destroyed) return;
+    const ctx = getContext();
+    cardEl.replaceChildren(el('insight-card-title', 'Mind Reader'));
+    if (!ctx.enabled) return;
+
+    if (bannerActive()) {
+      cardEl.append(el('mr-banner', `✓ Line ${matchedBanner.lineIdx + 1} played`));
+      cardEl.append(miniBoard(ctx.orientation));
+      return;
+    }
+    if (!ctx.live) {
+      cardEl.append(el('mr-note', 'Mind Reader works during a live game.'));
+      return;
+    }
+    if (!ctx.atTip) {
+      cardEl.append(el('mr-note', 'Go to the latest move to read the live think.'));
+      return;
+    }
+
+    const thinkSec = ctx.lastUpdateAt ? (Date.now() - ctx.lastUpdateAt) / 1000 : 0;
+    if (thinkSec < THINK_THRESHOLD_SEC) {
+      cardEl.append(el('mr-note', 'Waiting for a long think…'));
+      return;
+    }
+
+    const side = sideToMoveOf(targetFen);
+    const header = el('mr-header');
+    header.textContent = `${playerName(side)} is thinking for ${formatThinkTime(
+      thinkSec,
+    )} — may be calculating:`;
+    cardEl.append(header);
+
+    if (!lines.some((l) => l && l.pvUci)) {
+      cardEl.append(el('mr-note', 'Reading the position…'));
+      return;
+    }
+
+    const body = el('mr-body');
+    const linesEl = el('mr-lines');
+    lines.forEach((line, i) => {
+      if (!line || !line.pvUci) return;
+      const row = el('mr-line' + (i === selectedLine ? ' selected' : ''));
+      row.append(
+        el('mr-line-label', `Line ${i + 1}`),
+        el('mr-line-eval', formatEval(line.white)),
+        el('mr-line-moves', pvToSan(line.fen, line.pvUci, MAX_PLIES)),
+      );
+      row.addEventListener('click', () => {
+        selectedLine = i;
+        autoplayIdx = 0;
+        rebuildSteps();
+        render();
+      });
+      linesEl.append(row);
+    });
+    body.append(linesEl, miniBoard(ctx.orientation));
+    cardEl.append(body);
+  }
+
+  const timer = setInterval(tick, 1000);
+  render();
+
+  function destroy() {
+    destroyed = true;
+    clearInterval(timer);
+    offInfo();
+    document.removeEventListener('visibilitychange', onVisibility);
+  }
+
+  return { onLiveMove, destroy };
+}

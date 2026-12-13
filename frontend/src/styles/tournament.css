@@ -1,0 +1,531 @@
+/* Tournament page — header, round picker, game list (SPEC §5.3, §4.4) */
+
+.tour-page {
+  max-width: 1100px;
+}
+
+/* Header */
+.tour-header {
+  margin-bottom: 14px;
+}
+.tour-name {
+  margin: 0 0 6px;
+  font-size: 22px;
+  color: var(--text-bright);
+}
+.tour-info {
+  color: var(--text);
+  font-size: 14px;
+}
+.tour-links {
+  margin-top: 8px;
+  display: flex;
+  gap: 14px;
+}
+.tour-links a {
+  color: var(--tl-upcoming, #3b82f6);
+  font-size: 13px;
+}
+
+/* Round picker — a sideways-scrolling row of pills */
+.round-picker {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+}
+.round-pill {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  white-space: nowrap;
+}
+.round-pill {
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.round-pill:hover {
+  background: var(--panel-head);
+  border-color: var(--accent);
+}
+.round-pill.active {
+  border-color: var(--nav-pill, #f5831f);
+  background: var(--nav-pill, #f5831f);
+  color: #fff;
+  box-shadow: 0 2px 10px var(--accent-glow);
+}
+.rp-name {
+  font-weight: 600;
+  font-size: 13px;
+}
+.rp-status {
+  font-size: 11px;
+  color: var(--text);
+}
+.round-pill.active .rp-status {
+  color: rgba(255, 255, 255, 0.88);
+}
+.round-pill.finished .rp-status {
+  color: var(--result-win);
+}
+.round-pill.live .rp-status {
+  color: var(--tl-live, #dc2626);
+  font-weight: 700;
+}
+
+/* Game list */
+.game-list {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.gl-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--panel-head);
+  border-bottom: 1px solid var(--border);
+}
+.gl-back {
+  font-size: 18px;
+  color: var(--text-bright);
+  line-height: 1;
+}
+.gl-round {
+  font-weight: 600;
+  color: var(--text-bright);
+}
+.gl-search-btn {
+  margin-left: auto;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 15px;
+  padding: 2px 4px;
+}
+.gl-filter {
+  margin: 8px 12px;
+  width: calc(100% - 24px);
+}
+.gl-empty {
+  padding: 16px 12px;
+  color: var(--text);
+}
+
+.gl-list {
+  display: flex;
+  flex-direction: column;
+}
+.gl-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding: 6px 12px 6px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+.gl-row:last-child {
+  border-bottom: none;
+}
+/* `display: flex` above would otherwise override the [hidden] attribute the
+   player filter sets, so re-assert display:none for hidden rows. */
+.gl-row[hidden] {
+  display: none;
+}
+.gl-row {
+  transition: background 0.15s ease;
+}
+.gl-row:hover {
+  background: var(--panel-head);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+/* Selected game: dark brown with an orange edge (not solid orange), so the
+   red/green result digits and orange titles stay readable on it. */
+.gl-row.current {
+  background: var(--current-row);
+  box-shadow: inset 3px 0 0 var(--accent);
+  color: #fff;
+}
+.gl-row.current .gl-name,
+.gl-row.current .gl-num {
+  color: #fff;
+}
+.gl-row.current .gl-clock {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Mini eval bar (neutral 50% this phase) */
+.gl-eval {
+  flex: 0 0 4px;
+  align-self: stretch;
+  background: var(--mini-eval-black);
+  position: relative;
+}
+.gl-eval-fill {
+  position: absolute;
+  top: 0; /* White fills from the top, matching the White player's row */
+  left: 0;
+  right: 0;
+  background: var(--eval-white);
+}
+
+.gl-num {
+  flex: 0 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--result-draw);
+}
+.gl-players {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.gl-player {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.gl-pleft {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.gl-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-bright);
+}
+.gl-title {
+  color: var(--title);
+  font-weight: 700;
+  font-size: 12px;
+}
+.gl-right {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding-left: 8px;
+}
+
+/* Results + clocks */
+.gl-result {
+  font-weight: 700;
+  min-width: 14px;
+  display: inline-block;
+  text-align: center;
+}
+.gl-result.win {
+  color: var(--result-win);
+}
+.gl-result.loss {
+  color: var(--result-loss);
+}
+.gl-result.draw {
+  color: var(--result-draw);
+}
+.gl-clock {
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.gl-clock.low {
+  color: var(--result-loss);
+}
+
+/* Flags (§4.4) */
+.flag {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+.flag .fi {
+  width: 20px;
+  height: 15px;
+  border-radius: 2px;
+  line-height: 15px;
+}
+.flag-globe {
+  font-size: 13px;
+  line-height: 15px;
+}
+.flag-code {
+  font-size: 9px;
+  font-weight: 700;
+  background: var(--flag-box);
+  color: var(--text);
+  padding: 1px 3px;
+  border-radius: 2px;
+  letter-spacing: 0.5px;
+}
+
+/* --- Points table (#/t/{tourId}/points) ---------------------------------- */
+.pt-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 12px;
+  flex-wrap: wrap;
+}
+.pt-tabs .filter-tab {
+  text-decoration: none;
+}
+/* Official standings: the organiser's page in a frame */
+.pt-official-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.pt-official-host {
+  color: var(--text);
+}
+.pt-official-bar a {
+  color: var(--accent);
+}
+/* Edge to edge: cancels .site-main's padding (20px, 14px on phones) so the
+   organiser's page fills the whole width and runs to the screen bottom (height
+   set in points.js). White, borderless — reads as one page, not a box. */
+.pt-official-frame {
+  display: block;
+  width: calc(100% + 40px);
+  margin: 0 -20px -20px;
+  height: max(420px, calc(100vh - 220px));
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: #fff; /* their pages are light; avoids a dark flash */
+}
+.pt-official-bar {
+  flex-wrap: wrap;
+}
+.pt-official-hint {
+  flex: 1;
+  font-size: 12px;
+  color: var(--result-draw);
+}
+@media (max-width: 600px) {
+  .pt-official-frame {
+    width: calc(100% + 28px);
+    margin: 0 -14px -14px;
+  }
+}
+.pt-official-card {
+  padding: 32px 16px;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+.pt-official-card p {
+  margin: 0 0 14px;
+}
+.pt-official-card a {
+  display: inline-block;
+  text-decoration: none;
+}
+.pt-note {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--result-draw);
+}
+.pt-after {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--text);
+}
+/* Many rounds → the table scrolls sideways; the player column stays put. */
+.pt-scroll {
+  overflow-x: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.points-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.points-table th {
+  position: sticky;
+  top: 0;
+  background: var(--panel-head);
+  color: var(--text-bright);
+  font-weight: 600;
+  padding: 8px 6px;
+  text-align: center;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+.points-table td {
+  padding: 5px 6px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.points-table tbody tr:nth-child(even) td {
+  background: var(--zebra);
+}
+.points-table tbody tr:hover td {
+  background: var(--panel-head);
+}
+.points-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.points-table .pt-rank {
+  width: 34px;
+  color: var(--result-draw);
+}
+.points-table .pt-player {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  text-align: left;
+  background: var(--panel);
+  min-width: 220px;
+}
+.points-table th.pt-player {
+  z-index: 2;
+  background: var(--panel-head);
+}
+/* The pinned column must stay opaque, or scrolled round cells show through:
+   the zebra/hover tints are layered over the solid panel colour. */
+.points-table tbody tr td.pt-player {
+  background: var(--panel);
+}
+.points-table tbody tr:nth-child(even) td.pt-player {
+  background: linear-gradient(var(--zebra), var(--zebra)), var(--panel);
+}
+.points-table tbody tr:hover td.pt-player {
+  background: var(--panel-head);
+}
+.pt-player-inner {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.pt-player-inner .pb-avatar.pt-avatar {
+  width: 26px;
+  height: 26px;
+  font-size: 10px;
+  flex: 0 0 auto;
+}
+.pt-name {
+  color: var(--text-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pt-rating {
+  color: var(--result-draw);
+  font-size: 12px;
+}
+.points-table .pt-round {
+  min-width: 30px;
+  font-weight: 600;
+}
+.pt-round .win {
+  color: var(--result-win);
+}
+.pt-round .loss {
+  color: var(--result-loss);
+}
+.pt-round .draw {
+  color: var(--text-bright);
+}
+.pt-round.none {
+  color: var(--border);
+}
+.pt-round .live {
+  color: var(--accent);
+}
+/* Partial total (some rounds not broadcast): "7+" */
+.pt-plus {
+  font-weight: 700;
+  margin-left: 1px;
+}
+.pt-partial .pt-pts {
+  cursor: help;
+}
+/* Duplicate-identity row (organiser data error) */
+.pt-dup-mark {
+  color: var(--accent);
+  cursor: help;
+}
+.pt-dup .pt-round {
+  white-space: nowrap;
+}
+.points-table .pt-pts {
+  min-width: 42px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.points-table th.pt-pts {
+  color: var(--accent);
+}
+
+/* Upcoming-match panel — above the pairings when a round hasn't started yet */
+.upcoming-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--tl-upcoming, #3b82f6);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.up-countdown {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.up-cd-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+.up-cd-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+}
+.up-times {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.up-meta {
+  display: grid;
+  gap: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.up-row {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+}
+.up-key {
+  flex: 0 0 96px;
+  color: var(--text);
+}
+.up-val {
+  color: var(--text-bright);
+  min-width: 0;
+}
