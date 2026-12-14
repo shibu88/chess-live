@@ -4,6 +4,44 @@
   max-width: 1100px;
 }
 
+/* Decorative 3D-piece backdrop (tournament page only; built in ui/tournamentBg.js).
+   A fixed, full-viewport layer at z-index:-1 — it paints above the page background
+   (body --page) but behind all content (header/footer/cards), which sit in normal
+   flow above it. The radial gradient is the page backdrop; the pieces float on it. */
+.tour-deco {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 30%, #2a2722, #161512 70%);
+}
+.tour-deco-piece {
+  position: absolute;
+  width: auto;
+  opacity: 0.3;
+  filter: drop-shadow(0 20px 22px rgba(0, 0, 0, 0.75));
+  transform: rotate(var(--rot, 0deg));
+  transform-origin: center;
+}
+/* Light theme: fainter pieces, and no dark gradient (let the light page show). */
+:root[data-theme='light'] .tour-deco {
+  background: none;
+}
+:root[data-theme='light'] .tour-deco-piece {
+  opacity: 0.175;
+}
+/* Narrow screens: only king, queen and knight, at 60% size. */
+@media (max-width: 600px) {
+  .tour-deco-piece {
+    display: none;
+  }
+  .tour-deco-piece.core {
+    display: block;
+    transform: rotate(var(--rot, 0deg)) scale(0.6);
+  }
+}
+
 /* Header */
 .tour-header {
   margin-bottom: 14px;

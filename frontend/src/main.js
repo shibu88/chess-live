@@ -326,6 +326,8 @@ function render() {
   hasRendered = true;
   setActiveNav(route.name);
   setHeaderChrome(route);
+  // The CSS chessboard backdrop is the home page only — cleared on every other route.
+  main.classList.toggle('home-bg', route.name === 'home');
   // The single-tournament landing (and the views, once loaded) use SITE_NAME.
   document.title = route.isHome ? SITE_NAME : ROUTE_TITLES[route.name] || SITE_NAME;
   switch (route.name) {

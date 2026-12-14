@@ -1,4 +1,26 @@
 /* Home view — timeline + dropdown + search (SPEC §5.1, §5.2, §4.2) */
+
+/* Full-page CSS-drawn chessboard backdrop (home page only; set on <main> in the
+   router). A conic-gradient draws one 2-colour square cell, tiled; a flat overlay
+   (--board-dim, theme-aware) dims it so the content stays readable. No image. */
+.home-bg {
+  background-color: #161512;
+  background-image:
+    linear-gradient(var(--board-dim), var(--board-dim)),
+    conic-gradient(#769656 90deg, #eeeed2 90deg 180deg, #769656 180deg 270deg, #eeeed2 270deg);
+  background-size:
+    100% 100%,
+    120px 120px;
+  background-attachment: fixed;
+}
+@media (max-width: 600px) {
+  .home-bg {
+    background-size:
+      100% 100%,
+      60px 60px;
+  }
+}
+
 :root {
   --tl-grid: #454547;
   --tl-grid-year: #6a6a6c;

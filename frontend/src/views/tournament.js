@@ -10,6 +10,7 @@ import { renderUpcomingPanel } from '../ui/upcomingPanel.js';
 import { formatDateTime, formatDateRange } from '../lib/time.js';
 import { SITE_NAME, DEFAULT_TOUR } from '../config.js';
 import { skeleton, errorState } from '../ui/states.js';
+import { createTournamentBg } from '../ui/tournamentBg.js';
 
 function tournamentSkeleton() {
   const frag = document.createDocumentFragment();
@@ -69,6 +70,10 @@ function makePill(round, tourId, active) {
 }
 
 export function renderTournament(main, { tourId, roundId }) {
+  // Decorative 3D-piece backdrop (behind the content). Lives on <main>, so the
+  // router removes it when leaving this page — tournament-only, as required.
+  main.append(createTournamentBg());
+
   const wrap = document.createElement('div');
   wrap.className = 'tour-page';
   main.append(wrap);
