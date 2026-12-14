@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.netlify.chesslive626.twa",
+        "sha256_cert_fingerprints": ["A4:B2:B5:58:01:97:01:72:90:CA:E3:A0:7C:AC:69:CB:98:8D:7D:03:DC:D7:19:E0:DC:1D:39:DC:8E:96:E5:96"]
+      }
+    }]
