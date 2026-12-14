@@ -1,0 +1,10 @@
+<!-- Source silhouette for the Chess Live app icons (green #759a60 knight on #161512).
+     The PNG icons in frontend/public/icons/ are generated from THIS path by
+     misc/tools/make-icons.js (run: `node misc/tools/make-icons.js`). No Lichess logo. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" fill="#161512"/>
+  <!-- Knight drawn at 78% centred (the "any" icon framing). -->
+  <g transform="translate(11 11) scale(0.78)">
+    <path fill="#759a60" d="M 30 90 L 70 90 C 70 86 69 83 66 81 C 61 77 57 74 56 68 C 66 67 75 60 77 49 C 79 37 74 26 63 21 C 64 17 66 14 69 12 L 61 13 C 59 10 56 8 53 7 L 54 2 L 46 11 C 38 13 31 18 27 25 C 24 30 22 35 17 39 C 13 42 11 47 14 51 C 16 54 20 53 24 50 C 27 48 30 45 33 41 C 32 48 30 54 29 61 C 28 70 27 80 30 90 Z"/>
+  </g>
+</svg>

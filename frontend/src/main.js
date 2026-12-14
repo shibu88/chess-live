@@ -95,7 +95,7 @@ function applyTheme(theme) {
   themeToggle.title = title;
   themeToggle.setAttribute('aria-label', title);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'light' ? '#efece6' : '#0f0e0d');
+  if (meta) meta.setAttribute('content', theme === 'light' ? '#efece6' : '#161512');
 }
 themeToggle.addEventListener('click', () => {
   applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
@@ -130,7 +130,11 @@ main.tabIndex = -1; // programmatic focus target (skip link + route changes)
 
 const footer = document.createElement('footer');
 footer.className = 'site-footer';
-footer.textContent = 'Live games via the free Lichess broadcast service';
+footer.append('Live games via the free Lichess broadcast service · ');
+const footerPrivacy = document.createElement('a');
+footerPrivacy.href = '/privacy.html';
+footerPrivacy.textContent = 'Privacy';
+footer.append(footerPrivacy);
 
 // Skip link: first thing a keyboard user tabs to, jumps past the header to the
 // content. Uses JS focus (not an href fragment) so it doesn't touch the hash router.
@@ -370,3 +374,15 @@ window.addEventListener('hashchange', () => {
 if (!location.hash) history.replaceState(null, '', '#/');
 history.replaceState({ navIdx: 0 }, '');
 render();
+
+// --- Service worker (PWA) ---------------------------------------------------
+// Registered in production builds only, so it never interferes with the dev
+// server / HMR. It caches our own app files for fast, offline-capable loads and
+// never touches Lichess (see public/sw.js).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((err) => {
+      console.error('[sw] registration failed:', err);
+    });
+  });
+}

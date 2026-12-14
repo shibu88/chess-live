@@ -1,0 +1,117 @@
+/* Styles for the standalone static pages (offline.html, privacy.html).
+ * These are plain HTML served outside the Vite bundle, and the site CSP is
+ * `style-src 'self'` (no inline styles), so they load this external file.
+ * Palette = SPEC §4.1 dark theme. */
+:root {
+  color-scheme: dark;
+  --page: #0f0e0d;
+  --panel: #1a1917;
+  --border: #312e29;
+  --text: #a8a39b;
+  --bright: #f3efe8;
+  --green: #759a60;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.6;
+}
+
+/* Shared "pill" button/link */
+.btn {
+  display: inline-block;
+  font: inherit;
+  color: var(--bright);
+  background: transparent;
+  border: 1px solid var(--green);
+  border-radius: 6px;
+  padding: 9px 18px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover {
+  background: rgba(117, 154, 96, 0.15);
+}
+
+.mark {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: #161512;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mark svg {
+  width: 40px;
+  height: 40px;
+}
+
+/* --- offline.html: centred card --- */
+.offline-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.offline-card {
+  max-width: 420px;
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px 28px;
+  text-align: center;
+}
+.offline-card .mark {
+  margin: 0 auto 18px;
+}
+.offline-card h1 {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  color: var(--bright);
+}
+.offline-card p {
+  margin: 0 0 20px;
+}
+
+/* --- privacy.html: document --- */
+.doc {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+.doc-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+.doc h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  color: var(--bright);
+}
+.doc .updated {
+  margin: 0 0 28px;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.doc h2 {
+  margin: 28px 0 8px;
+  font-size: 1.1rem;
+  color: var(--bright);
+}
+.doc a {
+  color: var(--green);
+}
+.doc .back {
+  margin-top: 36px;
+}

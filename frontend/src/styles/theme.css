@@ -320,6 +320,13 @@ a:hover {
   color: var(--result-draw);
   font-size: 13px;
 }
+.site-footer a {
+  color: var(--result-draw);
+  text-decoration: underline;
+}
+.site-footer a:hover {
+  color: var(--text-bright);
+}
 
 /* Reusable panel */
 .panel {
