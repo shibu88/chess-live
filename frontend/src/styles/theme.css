@@ -36,6 +36,8 @@
   --toggle-off: #322f2a; /* engine switch, off track */
   --flag-box: #2a2724; /* 3-letter flag fallback box */
   --shadow: rgba(0, 0, 0, 0.5);
+  /* Home-page board backdrop overlay — raise the alpha to dim the board more. */
+  --board-dim: rgba(22, 21, 18, 0.88);
 
   --radius: 6px;
   --radius-lg: 12px; /* bigger cards */
@@ -67,6 +69,7 @@
   --toggle-off: #c7c3bc;
   --flag-box: #e0ddd7;
   --shadow: rgba(0, 0, 0, 0.14);
+  --board-dim: rgba(255, 255, 255, 0.85); /* light overlay keeps text readable */
 }
 
 * {
